@@ -7,6 +7,18 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
 
 ## [Unreleased]
 
+## [2026.14] — 2026-12-16
+
+### Changed
+
+- **README**: download table and launch instructions now use the actual
+  release file names, which include the OS and architecture.
+
+### Removed
+
+- **Releases**: the bare macOS executable (`pbrecipe-macos-arm64`) is no
+  longer published; the zipped `PBRecipe.app` already contains it.
+
 ## [2026.13] — 2026-12-16
 
 ### Fixed

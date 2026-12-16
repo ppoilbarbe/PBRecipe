@@ -112,6 +112,9 @@ jobs:
         shell: bash
         run: |
           cd dist
+          # The bare executable is only an intermediate product, already
+          # embedded in the .app: do not publish it.
+          rm -f pbrecipe
           for app in *.app; do
             name=$(echo "${app%.app}" | tr '[:upper:]' '[:lower:]')
             zip -r "${name}.zip" "$app"

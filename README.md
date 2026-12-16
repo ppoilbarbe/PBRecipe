@@ -28,19 +28,19 @@ Full documentation: [pbrecipe.readthedocs.io](https://pbrecipe.readthedocs.io)
 Download the executable for your system from the
 [Releases](https://github.com/ppoilbarbe/PBRecipe/releases) page:
 
-| System        | File                     |
-|---------------|--------------------------|
-| Linux (x86-64)| `pbrecipe`               |
-| Windows       | `pbrecipe.exe`           |
-| macOS         | `PBRecipe.app.zip`       |
+| System                | File                          |
+|-----------------------|-------------------------------|
+| Linux (x86-64)        | `pbrecipe-linux-x86_64`       |
+| Windows (x86-64)      | `pbrecipe-windows-x86_64.exe` |
+| macOS (Apple Silicon) | `pbrecipe-macos-arm64.zip`    |
 
-**Linux / macOS**
+**Linux**
 ```bash
-chmod +x pbrecipe
-./pbrecipe
+chmod +x pbrecipe-linux-x86_64
+./pbrecipe-linux-x86_64
 ```
 
-**Windows**: double-click `pbrecipe.exe`.
+**Windows**: double-click `pbrecipe-windows-x86_64.exe`.
 
 **macOS**: unzip the archive and move `PBRecipe.app` to `/Applications`.
 On first launch, allow the application in
