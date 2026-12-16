@@ -434,6 +434,7 @@ details:not([open]) .category-name::before { content: '▸ '; }
 }
 
 .hero-item {
+  margin: 0;  /* annule la marge <figure> du navigateur ou du site hôte (1em 40px) */
   width: 180px;
   flex-shrink: 0;
   position: relative;
@@ -504,6 +505,7 @@ details:not([open]) .category-name::before { content: '▸ '; }
 }
 
 .gallery-item {
+  margin: 0;  /* annule la marge <figure> du navigateur ou du site hôte (1em 40px) */
   position: relative;
   display: inline-block;
   line-height: 0;

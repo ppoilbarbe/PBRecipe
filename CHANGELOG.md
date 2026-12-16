@@ -7,6 +7,15 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
 
 ## [Unreleased]
 
+## [2026.13] — 2026-12-16
+
+### Fixed
+
+- **PHP export**: on phones in portrait mode, the recipe photo no longer
+  overflows the recipe frame. The default `<figure>` margins (browser or host
+  site stylesheet) are now reset in `recipes.css` for the hero image and the
+  gallery thumbnails.
+
 ## [2026.12] — 2026-10-04
 
 ### Added
