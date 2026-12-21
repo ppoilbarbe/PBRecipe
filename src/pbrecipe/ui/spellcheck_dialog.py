@@ -391,9 +391,9 @@ class SpellCheckDialog(GeometryMixin, QDialog):
 
         from pbrecipe.config.app_config import AppConfig
 
-        url = (
-            AppConfig.load().languagetool_url.strip() or "https://api.languagetool.org"
-        )
+        cfg = AppConfig.load()
+        url = cfg.languagetool_url.strip() or "https://api.languagetool.org"
+        ignored = {w.casefold() for w in cfg.languagetool_ignored_words}
         if _lt_tool is None or _lt_tool_url != url:
             try:
                 _lt_tool = language_tool_python.LanguageTool("fr", remote_server=url)
@@ -403,6 +403,7 @@ class SpellCheckDialog(GeometryMixin, QDialog):
                 _lt_tool_url = None
                 _log.warning("LanguageTool — connexion impossible (%s) : %s", url, exc)
                 return _lt_connection_error(url, exc)
+        _lt_tool.disabled_rules = set(cfg.languagetool_disabled_rules)
 
         parts: list[str] = []
         any_text = False
@@ -419,6 +420,11 @@ class SpellCheckDialog(GeometryMixin, QDialog):
                 _lt_tool_url = None
                 _log.warning("LanguageTool — erreur lors de la vérification : %s", exc)
                 return _lt_connection_error(url, exc)
+            matches = [
+                m
+                for m in matches
+                if clean[m.offset : m.offset + m.error_length].casefold() not in ignored
+            ]
             parts.append(f"<h3>{escape(label)}</h3>")
             if not matches:
                 parts.append("<p><i>Aucun problème détecté.</i></p>")
@@ -430,7 +436,8 @@ class SpellCheckDialog(GeometryMixin, QDialog):
                     ", ".join(f"<i>{escape(r)}</i>" for r in m.replacements[:5])
                     or "<i>(aucune suggestion)</i>"
                 )
-                parts.append(_format_match(m.message, ctx, sugg_html, lineno))
+                rule_id = getattr(m, "rule_id", "") or ""
+                parts.append(_format_match(m.message, ctx, sugg_html, lineno, rule_id))
 
         if not any_text:
             return "<p><i>Aucun texte à vérifier.</i></p>"
@@ -476,10 +483,18 @@ def _build_context(text: str, offset: int, length: int) -> str:
     )
 
 
-def _format_match(message: str, ctx: str, sugg_html: str, lineno: int = 0) -> str:
+def _format_match(
+    message: str, ctx: str, sugg_html: str, lineno: int = 0, rule_id: str = ""
+) -> str:
     line_html = (
         f'<span style="color:#888;font-size:0.85em">ligne&nbsp;{lineno}</span> — '
         if lineno > 0
+        else ""
+    )
+    rule_html = (
+        f'<br/><span style="color:#888;font-size:0.85em">'
+        f"règle&nbsp;: <tt>{escape(rule_id)}</tt></span>"
+        if rule_id
         else ""
     )
     return (
@@ -488,5 +503,6 @@ def _format_match(message: str, ctx: str, sugg_html: str, lineno: int = 0) -> st
         f"{line_html}<b>{escape(message)}</b><br/>"
         f'<code style="font-size:0.95em">{ctx}</code><br/>'
         f"Suggestion(s) : {sugg_html}"
+        f"{rule_html}"
         "</div>"
     )

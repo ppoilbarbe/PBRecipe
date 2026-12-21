@@ -91,6 +91,26 @@ def test_preferences_load_and_accept(qtbot, tmp_path, monkeypatch):
     assert cfg.php_debug is False
 
 
+def test_preferences_languagetool_lists(qtbot, tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setattr(
+        "pbrecipe.ui.spellcheck_dialog.grammalecte_info", lambda: (False, "")
+    )
+    cfg = AppConfig(
+        languagetool_disabled_rules=["RULE_A"],
+        languagetool_ignored_words=["émincer"],
+    )
+    dlg = PreferencesDialog(cfg)
+    qtbot.addWidget(dlg)
+    assert dlg._lt_rules_edit.text() == "RULE_A"
+    assert dlg._lt_words_edit.text() == "émincer"
+    dlg._lt_rules_edit.setText(" RULE_A, RULE_B ,, RULE_A")
+    dlg._lt_words_edit.setText("chinois, Thermomix")
+    dlg._accept()
+    assert cfg.languagetool_disabled_rules == ["RULE_A", "RULE_B"]
+    assert cfg.languagetool_ignored_words == ["chinois", "Thermomix"]
+
+
 def test_preferences_grammalecte_status(qtbot, tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     monkeypatch.setattr(

@@ -40,6 +40,13 @@ def test_format_match():
     assert "Suggestion" in html
 
 
+def test_format_match_rule_id():
+    html = _format_match("Faute", "ctx", "<i>sug</i>", 2, "MY_RULE")
+    assert "MY_RULE" in html
+    assert "règle" in _format_match("F", "c", "s", 0, "R")
+    assert "règle" not in _format_match("F", "c", "s")
+
+
 def test_language_tool_info():
     ok, info = language_tool_info()
     assert isinstance(ok, bool)
@@ -87,15 +94,18 @@ class _FakeMatch:
         self.error_length = error_length
         self.message = message
         self.replacements = replacements
+        self.rule_id = "FAKE_RULE"
 
 
 class _FakeTool:
     def __init__(self, *a, **k):
-        pass
+        self.disabled_rules: set[str] = set()
 
     def check(self, text):
+        if "FAKE_RULE" in self.disabled_rules:
+            return []
         if "faute" in text:
-            return [_FakeMatch(0, 5, "Erreur détectée", ["correct"])]
+            return [_FakeMatch(text.index("faute"), 5, "Erreur détectée", ["correct"])]
         return []
 
 
@@ -114,6 +124,46 @@ def test_spellcheck_dialog_languagetool_with_errors(qtbot, fake_lt):
     qtbot.addWidget(dlg)
     html = dlg._browser.toHtml()
     assert "Erreur détectée" in html
+
+
+def test_spellcheck_dialog_languagetool_shows_rule_id(qtbot, fake_lt):
+    dlg = SpellCheckDialog([("S", "<p>faute ici</p>")], "languagetool")
+    qtbot.addWidget(dlg)
+    assert "FAKE_RULE" in dlg._browser.toHtml()
+
+
+def _write_lt_config(tmp_path, monkeypatch, extra: str) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    path = tmp_path / "pbrecipe" / "app.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        "%YAML 1.2\n---\nlanguagetool_enabled: true\n" + extra, encoding="utf-8"
+    )
+
+
+def test_spellcheck_dialog_languagetool_disabled_rule(
+    qtbot, fake_lt, tmp_path, monkeypatch
+):
+    _write_lt_config(
+        tmp_path, monkeypatch, "languagetool_disabled_rules:\n  - FAKE_RULE\n"
+    )
+    dlg = SpellCheckDialog([("S", "<p>faute ici</p>")], "languagetool")
+    qtbot.addWidget(dlg)
+    assert sc._lt_tool.disabled_rules == {"FAKE_RULE"}
+    html = dlg._browser.toHtml()
+    assert "Erreur détectée" not in html
+    assert "Aucun problème" in html
+
+
+def test_spellcheck_dialog_languagetool_ignored_word(
+    qtbot, fake_lt, tmp_path, monkeypatch
+):
+    _write_lt_config(tmp_path, monkeypatch, "languagetool_ignored_words:\n  - FAUTE\n")
+    dlg = SpellCheckDialog([("S", "<p>une faute ici</p>")], "languagetool")
+    qtbot.addWidget(dlg)
+    html = dlg._browser.toHtml()
+    assert "Erreur détectée" not in html
+    assert "Aucun problème" in html
 
 
 def test_spellcheck_dialog_languagetool_no_errors(qtbot, fake_lt):

@@ -7,6 +7,14 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
 
 ## [Unreleased]
 
+### Added
+
+- **LanguageTool — false positives**: two new Preferences fields, a list of
+  disabled rule identifiers (sent to the server) and a list of ignored words
+  (filtered from the report, case-insensitive).
+- **LanguageTool — report**: each error now shows its rule identifier, so it
+  can be added to the disabled rules.
+
 ## [2026.14] — 2026-12-16
 
 ### Changed

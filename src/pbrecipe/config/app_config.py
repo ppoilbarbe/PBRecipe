@@ -34,6 +34,13 @@ def _clamp_toolbar_icon_size(value: int) -> int:
     return max(MIN_TOOLBAR_ICON_SIZE, min(value, MAX_TOOLBAR_ICON_SIZE))
 
 
+def _str_list(value: object) -> list[str]:
+    """Liste de chaînes non vides ; toute autre valeur donne une liste vide."""
+    if not isinstance(value, list):
+        return []
+    return [str(v).strip() for v in value if str(v).strip()]
+
+
 @dataclass
 class AppConfig:
     recent_files: list[str] = field(default_factory=list)
@@ -47,6 +54,8 @@ class AppConfig:
     grammalecte_enabled: bool = True
     languagetool_enabled: bool = False
     languagetool_url: str = ""
+    languagetool_disabled_rules: list[str] = field(default_factory=list)
+    languagetool_ignored_words: list[str] = field(default_factory=list)
     toolbar_icon_size: int = 0  # 0 = taille par défaut, sinon 16-64 px
 
     # ------------------------------------------------------------------
@@ -86,6 +95,12 @@ class AppConfig:
         grammalecte_enabled = bool(data.get("grammalecte_enabled", True))
         languagetool_enabled = bool(data.get("languagetool_enabled", False))
         languagetool_url = str(data.get("languagetool_url", ""))
+        languagetool_disabled_rules = _str_list(
+            data.get("languagetool_disabled_rules", [])
+        )
+        languagetool_ignored_words = _str_list(
+            data.get("languagetool_ignored_words", [])
+        )
         try:
             toolbar_icon_size = _clamp_toolbar_icon_size(
                 int(data.get("toolbar_icon_size", 0))
@@ -103,6 +118,8 @@ class AppConfig:
             grammalecte_enabled=grammalecte_enabled,
             languagetool_enabled=languagetool_enabled,
             languagetool_url=languagetool_url,
+            languagetool_disabled_rules=languagetool_disabled_rules,
+            languagetool_ignored_words=languagetool_ignored_words,
             toolbar_icon_size=toolbar_icon_size,
         )
         _log.debug("Configuration programme chargée : %s (log=%s)", path, cfg.log_level)
@@ -127,6 +144,8 @@ class AppConfig:
                     "grammalecte_enabled": self.grammalecte_enabled,
                     "languagetool_enabled": self.languagetool_enabled,
                     "languagetool_url": self.languagetool_url,
+                    "languagetool_disabled_rules": self.languagetool_disabled_rules,
+                    "languagetool_ignored_words": self.languagetool_ignored_words,
                     "toolbar_icon_size": self.toolbar_icon_size,
                 },
                 fh,

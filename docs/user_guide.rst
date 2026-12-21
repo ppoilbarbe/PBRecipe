@@ -203,6 +203,15 @@ the spell-check panel.  PBRecipe supports two backends, configured in
 Grammalecte takes priority when both are enabled.  The spell-check window is
 non-modal; it reports each error with its line number and suggested corrections.
 
+For LanguageTool, the preferences also accept two comma-separated lists to
+silence false positives:
+
+- **Règles désactivées** — LanguageTool rule identifiers sent to the server
+  as disabled rules; each error in the report shows its rule identifier
+  (*règle : …*);
+- **Mots ignorés** — words or expressions (case-insensitive); any error whose
+  flagged text is exactly one of them is dropped from the report.
+
 Media
 ~~~~~
 

@@ -35,6 +35,16 @@ _LEVELS = [
 ]
 
 
+def _split_list(text: str) -> list[str]:
+    """Découpe une saisie séparée par des virgules, sans doublons ni vides."""
+    items: list[str] = []
+    for part in text.split(","):
+        item = part.strip()
+        if item and item not in items:
+            items.append(item)
+    return items
+
+
 class PreferencesDialog(QDialog):
     def __init__(self, app_config: AppConfig, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -135,6 +145,28 @@ class PreferencesDialog(QDialog):
         )
         self._lt_url_edit.setToolTip(_lt_url_tooltip)
         lt_url_form.addRow("URL du serveur :", self._lt_url_edit)
+
+        self._lt_rules_edit = QLineEdit()
+        self._lt_rules_edit.setPlaceholderText(
+            "ex. FRENCH_WHITESPACE, COMMA_PARENTHESIS"
+        )
+        self._lt_rules_edit.setToolTip(
+            "<b>Règles LanguageTool désactivées</b><br/><br/>"
+            "Identifiants de règles séparés par des virgules.<br/>"
+            "L'identifiant de chaque erreur est affiché dans le rapport "
+            "de vérification (<i>règle&nbsp;: …</i>)."
+        )
+        lt_url_form.addRow("Règles désactivées :", self._lt_rules_edit)
+
+        self._lt_words_edit = QLineEdit()
+        self._lt_words_edit.setPlaceholderText("ex. émincer, chinois, Thermomix")
+        self._lt_words_edit.setToolTip(
+            "<b>Mots ignorés par LanguageTool</b><br/><br/>"
+            "Mots ou expressions séparés par des virgules, sans tenir compte "
+            "des majuscules.<br/>Toute erreur portant exactement sur l'un "
+            "d'eux est retirée du rapport."
+        )
+        lt_url_form.addRow("Mots ignorés :", self._lt_words_edit)
         lt_layout.addLayout(lt_url_form)
 
         root.addWidget(lt_grp)
@@ -159,6 +191,12 @@ class PreferencesDialog(QDialog):
         self._refresh_languagetool_status()
         self._lt_cb.setChecked(self._app_config.languagetool_enabled)
         self._lt_url_edit.setText(self._app_config.languagetool_url)
+        self._lt_rules_edit.setText(
+            ", ".join(self._app_config.languagetool_disabled_rules)
+        )
+        self._lt_words_edit.setText(
+            ", ".join(self._app_config.languagetool_ignored_words)
+        )
         self._on_lt_toggled(self._app_config.languagetool_enabled)
 
     def _refresh_grammalecte_status(self) -> None:
@@ -235,6 +273,8 @@ class PreferencesDialog(QDialog):
 
     def _on_lt_toggled(self, checked: bool) -> None:
         self._lt_url_edit.setEnabled(checked)
+        self._lt_rules_edit.setEnabled(checked)
+        self._lt_words_edit.setEnabled(checked)
 
     def _accept(self) -> None:
         from pbrecipe.ui.spellcheck_dialog import reset_lt_tool
@@ -257,6 +297,12 @@ class PreferencesDialog(QDialog):
             reset_lt_tool()
         self._app_config.languagetool_enabled = new_lt_enabled
         self._app_config.languagetool_url = new_lt_url
+        self._app_config.languagetool_disabled_rules = _split_list(
+            self._lt_rules_edit.text()
+        )
+        self._app_config.languagetool_ignored_words = _split_list(
+            self._lt_words_edit.text()
+        )
         self._app_config.save()
         apply_log_level(level_int)
         self.accept()

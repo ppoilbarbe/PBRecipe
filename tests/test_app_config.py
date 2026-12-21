@@ -32,6 +32,8 @@ def test_save_then_load_roundtrip(xdg):
     cfg.splitter_sizes = [100, 200]
     cfg.toolbar_state = "abc"
     cfg.grammalecte_enabled = False
+    cfg.languagetool_disabled_rules = ["RULE_A", "RULE_B"]
+    cfg.languagetool_ignored_words = ["émincer"]
     cfg.add_recent("/tmp/foo.yaml")
     cfg.save()
 
@@ -43,6 +45,8 @@ def test_save_then_load_roundtrip(xdg):
     assert loaded.splitter_sizes == [100, 200]
     assert loaded.toolbar_state == "abc"
     assert loaded.grammalecte_enabled is False
+    assert loaded.languagetool_disabled_rules == ["RULE_A", "RULE_B"]
+    assert loaded.languagetool_ignored_words == ["émincer"]
     assert loaded.recent_files
 
 
@@ -64,13 +68,17 @@ def test_load_non_dict_types_sanitised(xdg):
     path = xdg / "pbrecipe" / "app.yaml"
     path.parent.mkdir(parents=True)
     path.write_text(
-        "window_geometry: notadict\ndialog_geometries: 5\nsplitter_sizes: notalist\n",
+        "window_geometry: notadict\ndialog_geometries: 5\nsplitter_sizes: notalist\n"
+        "languagetool_disabled_rules: notalist\n"
+        "languagetool_ignored_words: [' a ', '', 3]\n",
         encoding="utf-8",
     )
     cfg = AppConfig.load()
     assert cfg.window_geometry == {}
     assert cfg.dialog_geometries == {}
     assert cfg.splitter_sizes == []
+    assert cfg.languagetool_disabled_rules == []
+    assert cfg.languagetool_ignored_words == ["a", "3"]
 
 
 def test_recent_files_dedup_and_order(xdg):
