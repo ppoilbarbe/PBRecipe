@@ -7,6 +7,8 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
 
 ## [Unreleased]
 
+## [2026.15] — 2026-12-21
+
 ### Added
 
 - **LanguageTool — false positives**: two new Preferences fields, a list of
