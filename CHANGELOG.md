@@ -15,6 +15,13 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
 - **LanguageTool — report**: each error now shows its rule identifier, so it
   can be added to the disabled rules.
 
+### Changed
+
+- **GitHub issue templates**: the Markdown bug report and feature request
+  templates are replaced by YAML issue forms (required fields, drop-down lists
+  for system, installation, database and affected area); blank issues are
+  disabled in favour of a link to the user guide.
+
 ## [2026.14] — 2026-12-16
 
 ### Changed
