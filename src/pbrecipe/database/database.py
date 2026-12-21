@@ -756,6 +756,35 @@ class Database:
             key=lambda x: _sort_key(x.name),
         )
 
+    def list_recipe_texts(self) -> list[Recipe]:
+        """Return all recipes sorted by name, with only their text fields.
+
+        Only code, name, description and comments are filled in: links and
+        media are not loaded (single query).
+        """
+        with self._tx() as conn:
+            rows = conn.execute(
+                select(
+                    t_recipes.c.code,
+                    t_recipes.c.name,
+                    t_recipes.c.description,
+                    t_recipes.c.comments,
+                )
+            ).fetchall()
+        _log.debug("Textes de recettes : %d trouvés", len(rows))
+        return sorted(
+            [
+                Recipe(
+                    code=r.code,
+                    name=r.name,
+                    description=r.description,
+                    comments=r.comments,
+                )
+                for r in rows
+            ],
+            key=lambda x: _sort_key(x.name),
+        )
+
     def list_all_media(self) -> list[RecipeMedia]:
         """Return every recipe_media row ordered by recipe_code, position."""
         with self._engine.connect() as conn:

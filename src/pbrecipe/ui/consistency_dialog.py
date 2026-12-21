@@ -44,24 +44,21 @@ class _TechIssues:
 def run_check(
     db: Database,
 ) -> tuple[list[_RecipeIssues], list[_TechIssues], list[_BrokenRef]]:
-    recipe_stubs = db.list_recipes()
+    recipes = db.list_recipe_texts()
     tech_stubs = db.list_techniques()
 
-    recipe_codes = {r.code.upper() for r in recipe_stubs}
+    recipe_codes = {r.code.upper() for r in recipes}
     tech_codes = {t.code.upper() for t in tech_stubs}
 
-    recipe_name: dict[str, str] = {r.code.upper(): r.name for r in recipe_stubs}
+    recipe_name: dict[str, str] = {r.code.upper(): r.name for r in recipes}
     tech_title: dict[str, str] = {t.code.upper(): t.title for t in tech_stubs}
 
-    media_codes: set[str] = set()
-    full_recipes = []
-    for stub in recipe_stubs:
-        r = db.get_recipe(stub.code)
-        if r:
-            full_recipes.append(r)
-            for m in r.media:
-                if m.code:
-                    media_codes.add(f"{stub.code.upper()}:{m.code.upper()}")
+    # Codes only: never load the image BLOBs here
+    media_codes = {
+        f"{recipe_code.upper()}:{code.upper()}"
+        for recipe_code, code in db.list_all_media_keys()
+        if code
+    }
 
     def _check(text: str, field_name: str) -> list[_BrokenRef]:
         broken = []
@@ -87,7 +84,7 @@ def run_check(
         return broken
 
     recipe_issues: list[_RecipeIssues] = []
-    for r in full_recipes:
+    for r in recipes:
         refs = _check(r.description, "description") + _check(r.comments, "commentaires")
         if refs:
             recipe_issues.append(_RecipeIssues(r.code, r.name, refs))

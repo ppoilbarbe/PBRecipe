@@ -7,6 +7,12 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
 
 ## [Unreleased]
 
+### Changed
+
+- **Consistency check**: much faster on large databases, as is the PHP export
+  from the GUI, which runs it first. Recipe texts and image codes are now read
+  with one query each, instead of loading every recipe with its images.
+
 ## [2026.15] — 2026-12-21
 
 ### Added

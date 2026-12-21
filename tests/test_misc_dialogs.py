@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from sqlalchemy import event
 
 from pbrecipe.config.app_config import AppConfig
 from pbrecipe.database.database import Database
@@ -202,6 +203,27 @@ def test_run_check_valid_refs(db):
     db.save_technique(Technique(code="T1", title="T1"))
     recipe_issues, _, _ = run_check(db)
     assert recipe_issues == []
+
+
+def test_run_check_query_count_independent_of_recipes(db):
+    statements: list[str] = []
+    event.listen(
+        db._engine,
+        "before_cursor_execute",
+        lambda _c, _cur, statement, *_: statements.append(statement),
+    )
+
+    def count_queries() -> int:
+        statements.clear()
+        run_check(db)
+        assert not any("recipe_media.data" in s for s in statements)
+        return len(statements)
+
+    db.save_recipe(Recipe(code="R0", name="R0"))
+    before = count_queries()
+    for i in range(1, 6):
+        db.save_recipe(Recipe(code=f"R{i}", name=f"R{i}"))
+    assert count_queries() == before
 
 
 def test_build_report():
