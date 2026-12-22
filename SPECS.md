@@ -143,6 +143,7 @@ SQL queries contain no `ORDER BY`.
 | Marker | Insertion | PHP rendering |
 |---|---|---|
 | `[RECIPE:CODE]` | picker from recipe list CODE — name | link `?RECIPE=CODE` |
+| `[RECIPE:CODE:TEXT]`, `[TECH:CODE:TEXT]` | same pickers, "Texte affiché" field | same link, showing TEXT |
 | `[IMG:CODE]` | picker list + 240 px preview | `<img>` resolved via `$MEDIA_INDEX[CODE]` (manifest generated at export) |
 | `[TECH:CODE]` | picker list CODE — title | anchor to technique panel |
 | `<a href="URL">` | URL + display text dialogue | direct HTML link |

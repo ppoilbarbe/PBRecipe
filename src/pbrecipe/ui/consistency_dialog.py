@@ -11,12 +11,12 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTextBrowser, QVBoxLayout
 
 from pbrecipe.database import Database
+from pbrecipe.markers import REF_RE
 
 _IMG_RE = re.compile(r"\[IMG:([A-Z0-9_]+):([A-Z0-9_]+)\]", re.IGNORECASE)
 _IMG_OLD_RE = re.compile(
     r"\[IMG:([A-Z0-9_]+)\]", re.IGNORECASE
 )  # ancien format sans recette
-_OTHER_RE = re.compile(r"\[(RECIPE|TECH):([A-Z0-9_]+)\]", re.IGNORECASE)
 
 
 @dataclass
@@ -70,7 +70,7 @@ def run_check(
             key = f"{recipe_code}:{img_code}"
             if key not in media_codes:
                 broken.append(_BrokenRef("IMG", key, field_name))
-        for m in _OTHER_RE.finditer(text or ""):
+        for m in REF_RE.finditer(text or ""):
             kind = m.group(1).upper()
             code = m.group(2).upper()
             if kind == "RECIPE" and code not in recipe_codes:

@@ -23,6 +23,10 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
   CSS class (`banner-above`, `banner-left`, `banner-right`). The banner is
   centred horizontally above the text, vertically beside it, and always above
   the text on narrow screens.
+- **Text of recipe and technique links** (#4): `[RECIPE:CODE:text]` and
+  `[TECH:CODE:text]` show the given text instead of the recipe name or technique
+  title. The [RECETTE] and [TECH] buttons of the editor have a "Texte affiché"
+  field, filled with the selected text. The PHP site must be exported again.
 
 ### Changed
 
@@ -49,6 +53,9 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
 - **Documentation**: wrong menu names, list of exported files, Python export
   example and page structure diagrams; missing modules added to the API
   reference.
+- **User guide**: the four link and image buttons of the text editor ([LIEN],
+  [RECETTE], [IMG], [TECH]) are now described in a dedicated section (#4), and
+  the list of editor functions is corrected.
 
 ## [2026.15] — 2026-12-21
 

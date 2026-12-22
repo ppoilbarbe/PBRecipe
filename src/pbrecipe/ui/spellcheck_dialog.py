@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from pbrecipe.markers import REF_RE, ref_text
 from pbrecipe.ui.dialogs._geometry_mixin import GeometryMixin
 
 _log = logging.getLogger(__name__)
@@ -114,15 +115,16 @@ def _html_to_plain(html: str) -> str:
 
 
 def _resolve_markers(text: str, title_map: dict[str, str] | None) -> str:
-    """Remplace [RECIPE:CODE]/[TECH:CODE] par leur titre ; supprime [IMG:...]."""
-    if not title_map:
-        return _MARKER_RE.sub("", text)
+    """Remplace [RECIPE:…]/[TECH:…] par le texte affiché ; supprime [IMG:...].
+
+    Le texte affiché est celui du marqueur, sinon le titre de la référence.
+    """
+    titles = title_map or {}
 
     def _replace(m: re.Match) -> str:
-        inner = m.group(0)[1:-1].upper()  # "RECIPE:CODE" ou "TECH:CODE" ou "IMG:..."
-        return title_map.get(inner, "")
+        return ref_text(m) or titles.get(f"{m[1]}:{m[2]}".upper(), "")
 
-    return _MARKER_RE.sub(_replace, text)
+    return _MARKER_RE.sub("", REF_RE.sub(_replace, text))
 
 
 _lt_tool = None  # lazy singleton LanguageTool

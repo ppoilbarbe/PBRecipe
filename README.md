@@ -16,7 +16,8 @@ Full documentation: [pbrecipe.readthedocs.io](https://pbrecipe.readthedocs.io)
 - Spell and grammar checking (Grammalecte or LanguageTool, F7).
 - Reference management: categories, ingredients, units, equipment, sources, techniques,
   difficulty levels (with icon).
-- Dynamic markers in text: `[RECIPE:code]`, `[IMG:code]`, `[TECH:code]`.
+- Dynamic markers in text: `[RECIPE:code]`, `[IMG:recipe:code]`, `[TECH:code]`,
+  with an optional text for links: `[RECIPE:code:text]`, `[TECH:code:text]`.
 - YAML import/export (portable backup of the entire database).
 - PHP export: generates a static + dynamic website deployable on Apache/Nginx + PHP + PDO.
 - Interface in French.

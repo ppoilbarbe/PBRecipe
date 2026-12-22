@@ -203,6 +203,8 @@ them at render time.
      - Rendered output
    * - ``[RECIPE:CODE]``
      - Hyperlink to the recipe page: ``<a href="?RECIPE=CODE">Recipe name</a>``
+   * - ``[RECIPE:CODE:TEXT]``
+     - Same link, showing ``TEXT`` instead of the recipe name
    * - ``[IMG:RECIPE_CODE:IMAGE_CODE]``
      - Inline thumbnail with hover lightbox preview:
        ``<span class="recipe-img-ref"><img class="recipe-thumb" …><span class="recipe-img-preview"><img …></span></span>``
@@ -210,6 +212,11 @@ them at render time.
      - Link to the technique.  Rendered as an anchor (``#tech-CODE``) when the
        technique is already loaded in the same page, or as a page link
        (``?tech=CODE``) for standalone technique pages.
+   * - ``[TECH:CODE:TEXT]``
+     - Same link, showing ``TEXT`` instead of the technique title
+
+``TEXT`` may contain simple formatting (bold, italic…) but no ``]``, and stays
+within one paragraph.  If it is blank, the name or title is shown.
 
 Techniques also reference each other via ``[TECH:CODE]`` markers in their
 descriptions.  ``resolve_techniques()`` in ``lib/technique.php`` expands all

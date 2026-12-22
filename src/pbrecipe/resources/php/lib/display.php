@@ -59,6 +59,22 @@ function has_visible_text(?string $html): bool {
     return trim($s, " \t\n\r\0\x0B\u{00A0}") !== '';
 }
 
+/**
+ * Optional shown text of the RECIPE and TECH markers (regex fragment, one
+ * group). The text stays within one block, so that an unclosed marker does not
+ * swallow what follows. Same syntax as REF_RE in pbrecipe/markers.py.
+ */
+const MARKER_TEXT = '(?::((?:(?!<\/(?:p|li|h[1-6])>)[^\]])*))?';
+
+/**
+ * Return the HTML shown for a marker matched with MARKER_TEXT: its own text,
+ * already HTML like the content around it, or $default (plain text).
+ */
+function marker_text(array $match, string $default): string {
+    $text = $match[2] ?? '';
+    return has_visible_text($text) ? $text : h($default);
+}
+
 /** Return the URL to serve a recipe image via media.php. */
 function media_url(string $recipe_code, string $code): string {
     return 'media.php?recipe=' . urlencode($recipe_code) . '&code=' . urlencode($code);
@@ -97,8 +113,10 @@ function get_difficulty_levels(): array {
 /**
  * Parse special markers in HTML recipe content:
  *   [RECIPE:CODE]          → lien cliquable vers la recette
+ *   [RECIPE:CODE:TEXTE]    → idem, affiche TEXTE au lieu du nom
  *   [IMG:RECETTE:IMAGE]    → vignette avec agrandissement au survol
  *   [TECH:CODE]            → ancre vers le panneau technique
+ *   [TECH:CODE:TEXTE]      → idem, affiche TEXTE au lieu du titre
  */
 /** Return code→name map for all recipes (loaded once per request). */
 function recipe_name_map(): array {
@@ -131,11 +149,11 @@ function tech_title_map(): array {
 function parse_markers(string $html, bool $tech_standalone = false): string {
     // [RECIPE:CODE] — affiche le nom de la recette
     $html = preg_replace_callback(
-        '/\[RECIPE:([A-Z0-9_]+)\]/i',
+        '/\[RECIPE:([A-Z0-9_]+)' . MARKER_TEXT . '\]/i',
         function ($m) {
             $code = strtoupper($m[1]);
             $name = recipe_name_map()[$code] ?? $code;
-            return '<a href="?RECIPE=' . urlencode($code) . '">' . h($name) . '</a>';
+            return '<a href="?RECIPE=' . urlencode($code) . '">' . marker_text($m, $name) . '</a>';
         },
         $html
     );
@@ -157,14 +175,14 @@ function parse_markers(string $html, bool $tech_standalone = false): string {
 
     // [TECH:CODE] — lien vers la technique
     $html = preg_replace_callback(
-        '/\[TECH:([A-Z0-9_]+)\]/i',
+        '/\[TECH:([A-Z0-9_]+)' . MARKER_TEXT . '\]/i',
         function ($m) use ($tech_standalone) {
             $code  = strtoupper($m[1]);
             $title = tech_title_map()[$code] ?? $code;
             $href  = $tech_standalone
                 ? '?tech=' . urlencode($code)
                 : '#tech-' . h($code);
-            return '<a href="' . $href . '" class="tech-link">' . h($title) . '</a>';
+            return '<a href="' . $href . '" class="tech-link">' . marker_text($m, $title) . '</a>';
         },
         $html
     );

@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 
 from pbrecipe.constants import MAX_BANNER_PERCENT, MAX_MEDIA_BYTES
 from pbrecipe.image_utils import scale_to_fit
+from pbrecipe.markers import REF_RE, ref_text
 from pbrecipe.models import SiteBanner
 from pbrecipe.ui.media_tab import (
     _MediaFileDialog,
@@ -50,9 +51,7 @@ _PREVIEW_CSS = (
 _GAP = 20  # px between the image and the text (gap: 1.25rem)
 _THUMB_H = 60  # .recipe-thumb max-height
 
-_MARKER_RE = re.compile(
-    r"\[(?:(RECIPE|TECH):([A-Z0-9_]+)|IMG:([A-Z0-9_]+):([A-Z0-9_]+))\]", re.IGNORECASE
-)
+_IMG_RE = re.compile(r"\[IMG:([A-Z0-9_]+):([A-Z0-9_]+)\]", re.IGNORECASE)
 
 
 def percent_to_px(natural: int, percent: int) -> int:
@@ -331,14 +330,15 @@ class BannerTab(QWidget):
     def _expand_markers(self, html: str, doc: QTextDocument) -> str:
         """Render the special markers like ``parse_markers()`` in display.php."""
 
-        def replace(m: re.Match) -> str:
-            if m[1]:
-                code = m[2].upper()
-                name = escape(self._names.get((m[1].upper(), code), code))
-                if m[1].upper() == "TECH":
-                    name = f"<i>{name}</i>"
-                return f'<a href="#">{name}</a>'
-            recipe, code = m[3].upper(), m[4].upper()
+        def replace_ref(m: re.Match) -> str:
+            kind, code = m[1].upper(), m[2].upper()
+            text = ref_text(m) or escape(self._names.get((kind, code), code))
+            if kind == "TECH":
+                text = f"<i>{text}</i>"
+            return f'<a href="#">{text}</a>'
+
+        def replace_img(m: re.Match) -> str:
+            recipe, code = m[1].upper(), m[2].upper()
             data = self._fetch_image(recipe, code) if self._fetch_image else b""
             pixmap = _pixmap_from_bytes(data)
             if pixmap.isNull():
@@ -348,4 +348,4 @@ class BannerTab(QWidget):
                 size = displayed_size(size, 0, _THUMB_H)
             return self._add_image(doc, f"img-{recipe}-{code}", pixmap, size)
 
-        return _MARKER_RE.sub(replace, html)
+        return _IMG_RE.sub(replace_img, REF_RE.sub(replace_ref, html))

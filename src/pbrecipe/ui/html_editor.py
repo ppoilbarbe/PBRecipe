@@ -36,6 +36,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from pbrecipe.markers import make_ref
+
 # ---------------------------------------------------------------------------
 # Headings
 # ---------------------------------------------------------------------------
@@ -242,16 +244,18 @@ class _LinkDialog(QDialog):
 
 
 class _RefPickerDialog(QDialog):
-    """Dialogue de sélection d'une référence (code + libellé) avec filtre."""
+    """Sélection d'une référence (code + libellé) et de son texte affiché."""
 
     def __init__(
         self,
         title: str,
         items: list[tuple[str, str]],
         parent: QWidget | None = None,
+        shown_text: str = "",
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(title)
+        self._initial_text = shown_text
         self.setMinimumSize(420, 320)
         self._all_items = items
         self._selected_code: str | None = None
@@ -270,6 +274,12 @@ class _RefPickerDialog(QDialog):
         layout.addWidget(self._list)
 
         self._populate(self._all_items)
+
+        form = QFormLayout()
+        self._text_edit = QLineEdit(self._initial_text)
+        self._text_edit.setPlaceholderText("Facultatif (vide = nom ou titre)")
+        form.addRow("Texte affiché :", self._text_edit)
+        layout.addLayout(form)
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
@@ -311,6 +321,10 @@ class _RefPickerDialog(QDialog):
     @property
     def selected_code(self) -> str | None:
         return self._selected_code
+
+    @property
+    def shown_text(self) -> str:
+        return self._text_edit.text().strip()
 
 
 class _ImgPickerDialog(QDialog):
@@ -458,8 +472,10 @@ class HtmlEditor(QWidget):
 
     Special markers stored in the HTML content:
       [RECIPE:CODE]            — link to another recipe
+      [RECIPE:CODE:TEXT]       — same, showing TEXT instead of the recipe name
       [IMG:RECIPE_CODE:CODE]   — inline image (hover preview on the web)
       [TECH:CODE]              — inline technique reference
+      [TECH:CODE:TEXT]         — same, showing TEXT instead of the title
     """
 
     changed = Signal()
@@ -661,11 +677,12 @@ class HtmlEditor(QWidget):
     def _insert_marker(self, text: str) -> None:
         self._edit.textCursor().insertText(text)
 
-    def _pick_ref(self, title: str, items: list[tuple[str, str]]) -> str | None:
-        dlg = _RefPickerDialog(title, items, self)
-        if dlg.exec():
-            return dlg.selected_code
-        return None
+    def _insert_ref(self, kind: str, title: str, items: list[tuple[str, str]]) -> None:
+        """Pick a reference and insert its marker in place of the selection."""
+        selected = " ".join(self._edit.textCursor().selectedText().split())
+        dlg = _RefPickerDialog(title, items, self, selected)
+        if dlg.exec() and dlg.selected_code:
+            self._insert_marker(make_ref(kind, dlg.selected_code, dlg.shown_text))
 
     def _insert_link(self) -> None:
         cursor = self._edit.textCursor()
@@ -677,9 +694,7 @@ class HtmlEditor(QWidget):
             )
 
     def _insert_recipe_marker(self) -> None:
-        code = self._pick_ref("Sélectionner une recette", self._recipes)
-        if code:
-            self._insert_marker(f"[RECIPE:{code}]")
+        self._insert_ref("RECIPE", "Sélectionner une recette", self._recipes)
 
     def _insert_img_marker(self) -> None:
         dlg = _ImgPickerDialog(
@@ -695,9 +710,7 @@ class HtmlEditor(QWidget):
             )
 
     def _insert_tech_marker(self) -> None:
-        code = self._pick_ref("Sélectionner une technique", self._techniques)
-        if code:
-            self._insert_marker(f"[TECH:{code}]")
+        self._insert_ref("TECH", "Sélectionner une technique", self._techniques)
 
     def _edit_html_source(self) -> None:
         dlg = _HtmlSourceDialog(_pretty_html(self.get_html()), self)

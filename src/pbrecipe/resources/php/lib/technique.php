@@ -13,11 +13,11 @@ function get_technique(string $code): ?array {
 }
 
 /**
- * Collect all technique codes referenced by [TECH:CODE] markers in $html.
+ * Collect all technique codes referenced by [TECH:CODE] or [TECH:CODE:TEXT] markers in $html.
  * Returns unique codes, in order of first appearance.
  */
 function extract_technique_codes(string $html): array {
-    preg_match_all('/\[TECH:([A-Z0-9_]+)\]/i', $html, $m);
+    preg_match_all('/\[TECH:([A-Z0-9_]+)' . MARKER_TEXT . '\]/i', $html, $m);
     return array_unique($m[1]);
 }
 

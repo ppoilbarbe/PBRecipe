@@ -454,4 +454,35 @@ class DisplayTest extends TestCase
         $this->assertStringContainsString('height:80px', banner_style(0, 80));
         $this->assertStringContainsString('aspect-ratio:200/80', banner_style(200, 80));
     }
+
+    // ── parse_markers() — texte affiché facultatif ───────────────────────────
+
+    public function testMarkersWithShownText(): void
+    {
+        $this->assertSame('<a href="?RECIPE=TARTE">une <b>tarte</b> &amp; co : 2</a>',
+            parse_markers('[RECIPE:TARTE:une <b>tarte</b> &amp; co : 2]'));
+        $this->assertSame('<a href="#tech-BRUNOISE" class="tech-link">en dés</a>',
+            parse_markers('[TECH:brunoise:en dés]'));
+        $this->assertSame('<a href="?tech=BRUNOISE" class="tech-link">en dés</a>',
+            parse_markers('[TECH:BRUNOISE:en dés]', true));
+    }
+
+    public function testMarkersBlankTextFallsBackToName(): void
+    {
+        foreach (['[RECIPE:TARTE]', '[RECIPE:TARTE:]', '[RECIPE:TARTE: &nbsp;]'] as $marker) {
+            $this->assertSame('<a href="?RECIPE=TARTE">Tarte aux pommes</a>', parse_markers($marker));
+        }
+    }
+
+    public function testUnclosedMarkerStaysInItsParagraph(): void
+    {
+        $html = '<p>[RECIPE:TARTE:oubli</p><p>suite]</p>';
+        $this->assertSame($html, parse_markers($html));
+    }
+
+    public function testSeveralMarkersInOneText(): void
+    {
+        $html = parse_markers('[RECIPE:TARTE:a] et [RECIPE:TARTE] et [TECH:BRUNOISE:b]');
+        $this->assertSame(3, substr_count($html, '<a '));
+    }
 }

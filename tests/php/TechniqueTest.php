@@ -136,4 +136,10 @@ class TechniqueTest extends TestCase
         $html  = render_techniques_panel($techs, 'T');
         $this->assertStringContainsString('class="recipe-techniques recipe-section"', $html);
     }
+
+    public function testExtractCodesWithShownText(): void
+    {
+        $this->assertSame(['BRUNOISE', 'JULIENNE'],
+            array_values(extract_technique_codes('[TECH:BRUNOISE:en dés] [TECH:JULIENNE]')));
+    }
 }

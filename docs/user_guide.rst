@@ -129,7 +129,7 @@ Techniques
 ~~~~~~~~~~
 
 Techniques are short preparation methods referenced from recipe steps (e.g.
-*brunoise*, *bain-marie*).
+*brunoise*, *bain-marie*).  See :ref:`links-and-images`.
 
 Sources
 ~~~~~~~
@@ -176,10 +176,14 @@ Writing preparation steps
 
 Steps are written in the embedded **HTML editor**, which provides:
 
-- bold, italic, underline formatting
-- paragraph / heading styles (Normal, H1–H3)
-- hyperlinks
-- undo / redo
+- bold, italic and underline (**G**, **I**, **U**)
+- headings, levels 1 to 4 (**H1** to **H4**; click again to return to normal text)
+- bulleted and numbered lists
+- web links, links to recipes and techniques, and images: see
+  :ref:`links-and-images`
+- direct editing of the HTML source (**</>**)
+
+:kbd:`Ctrl+Z` undoes the last change.
 
 Writing comments
 ~~~~~~~~~~~~~~~~
@@ -224,6 +228,129 @@ Saving and discarding
 - :kbd:`Ctrl+S` — save the current recipe
 - :kbd:`Escape` or clicking another recipe — prompts to save, discard or cancel
 
+.. _links-and-images:
+
+Links and images in texts
+-------------------------
+
+Four buttons of the text editor insert a link or an image.  They are available
+wherever this editor is used: preparation steps and comments of a recipe,
+description of a technique, and presentation of the site.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 14 38 48
+
+   * - Button
+     - Inserted in the text
+     - Shown on the web site
+   * - **[LIEN]**
+     - an ordinary link, underlined in the editor
+     - link to a web address
+   * - **[RECETTE]**
+     - ``[RECIPE:CODE]`` or ``[RECIPE:CODE:text]``
+     - link to another recipe
+   * - **[IMG]**
+     - ``[IMG:RECIPE_CODE:IMAGE_CODE]``
+     - thumbnail, enlarged on mouse-over
+   * - **[TECH]**
+     - ``[TECH:CODE]`` or ``[TECH:CODE:text]``
+     - link to the explanation of a technique
+
+The last three insert a *marker*: a short code between square brackets, visible
+as such in the editor and replaced when the page is displayed on the web site.
+A marker can also be typed or corrected by hand, in upper or lower case.  A
+marker that is not written correctly is shown unchanged on the site, brackets
+included.
+
+.. note::
+
+   The *[RECETTE]* button inserts a ``[RECIPE:…]`` marker.  When typing it by
+   hand, write ``RECIPE``: ``[RECETTE:…]`` is not recognised, and the consistency
+   check does not report it.
+
+Web link: [LIEN]
+~~~~~~~~~~~~~~~~
+
+Enter the address (**URL**) and the text to show (**Texte**).  Words selected
+before clicking the button are used as the text; if the text is empty, the
+address itself is shown.  Give the full address, including ``https://``.
+
+This is not a marker, and the address is not checked by the program.
+
+Link to a recipe: [RECETTE]
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Choose the recipe in the list; the field above it filters by code or name.  The
+link shows the current name of the recipe, so it follows a later change of name.
+
+To show something else, fill in **Texte affiché** (see :ref:`link-text`):
+
+.. code-block:: none
+
+    Serve with [RECIPE:CUSTARD].
+    Serve with [RECIPE:CUSTARD:a warm custard].
+
+Image: [IMG]
+~~~~~~~~~~~~
+
+Choose the image in the list; a preview is shown beside it.  In a recipe, only
+its own images are listed: untick **Recette courante uniquement** to use an image
+of another recipe.  In a technique or in the presentation, the images of all the
+recipes are listed.
+
+An image must first be added in the **Médias** tab of a recipe, and that recipe
+saved, to appear in the list.  Both codes are required:
+
+.. code-block:: none
+
+    [IMG:CUSTARD:TEXTURE]
+
+The image has no text or caption of its own.
+
+Link to a technique: [TECH]
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Choose the technique in the list.  In a recipe, its explanation is added at the
+bottom of the page and the link leads to it; the techniques it refers to are
+added as well.  In the presentation of the site, the link opens the page of the
+technique.
+
+The link shows the title of the technique, or the text given in
+**Texte affiché**:
+
+.. code-block:: none
+
+    Cut the carrots into [TECH:BRUNOISE].
+    Cut the carrots into [TECH:BRUNOISE:very small dice].
+
+.. _link-text:
+
+Text of recipe and technique links
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Texte affiché** is optional: if it is empty, the name of the recipe or the
+title of the technique is shown.  Words selected in the text before clicking the
+button fill in this field, and are replaced by the link.
+
+- The text may be in bold, italic or underlined.
+- It cannot contain ``]``; the dialog replaces square brackets with parentheses.
+- It must stay within one paragraph.
+
+.. note::
+
+   A web site exported with version 2026.15 or earlier does not know the markers
+   with a text and shows them unchanged: export the site again before using them.
+
+.. note::
+
+   Markers only accept codes made of unaccented letters, digits and ``_``.  The
+   codes proposed by the program follow this rule; keep to it when entering a
+   code by hand.
+
+If a recipe, an image or a technique is deleted or its code changed, the markers
+that refer to it are not updated.  The consistency check below finds them.
+
 Consistency check
 -----------------
 
@@ -235,6 +362,9 @@ global presentation field):
 - ``[IMG:CODE]`` — old single-argument format (should be ``[IMG:RECIPE:CODE]``)
 - ``[RECIPE:CODE]`` — reference to a recipe that does not exist
 - ``[TECH:CODE]`` — reference to a technique that does not exist
+
+Links with their own text (``[RECIPE:CODE:text]``) are checked in the same way.
+Web links (*[LIEN]*) are not checked.
 
 Each issue shows the marker type, the unresolved code, and the field where it
 was found (description, commentaires, présentation).  If no issues are found,
