@@ -10,6 +10,16 @@ function h(string $s): string {
 }
 
 /**
+ * URL of a CSS or JS file of the site, with a version taken from its content:
+ * browsers reload the file as soon as an export changes it, and only then.
+ */
+function asset_url(string $path): string {
+    $file = dirname(__DIR__) . '/' . $path;
+    $hash = is_file($file) ? md5_file($file) : false;
+    return h($hash === false ? $path : $path . '?v=' . substr($hash, 0, 8));
+}
+
+/**
  * HTML-escape a string, re-enabling only plain <b>, <i>, <u> tags (and their
  * closing counterparts). No attributes are ever allowed: escaping first and
  * then unescaping exact "&lt;b&gt;"-style patterns means anything like

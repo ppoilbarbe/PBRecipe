@@ -145,8 +145,8 @@ if ($_integrated):
 <body>
 <?php recipe_body(SITE_TYPE) ?>
   <?= $body ?>
-  <script src="js/tom-select.min.js"></script>
-  <script src="js/recipe.js"></script>
+  <script src="<?= asset_url('js/tom-select.min.js') ?>"></script>
+  <script src="<?= asset_url('js/recipe.js') ?>"></script>
 <?php
     recipe_footer(SITE_TYPE);
 ?>
@@ -159,8 +159,8 @@ if ($_integrated):
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= $page_title ?></title>
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/recipes.css">
+  <link rel="stylesheet" href="<?= asset_url('css/base.css') ?>">
+  <link rel="stylesheet" href="<?= asset_url('css/recipes.css') ?>">
 </head>
 <body>
   <header class="site-header">
@@ -175,8 +175,8 @@ if ($_integrated):
     <p><?= h($SITE_TITLE) ?></p>
   </footer>
 
-  <script src="js/tom-select.min.js"></script>
-  <script src="js/recipe.js"></script>
+  <script src="<?= asset_url('js/tom-select.min.js') ?>"></script>
+  <script src="<?= asset_url('js/recipe.js') ?>"></script>
 </body>
 </html>
 <?php endif;

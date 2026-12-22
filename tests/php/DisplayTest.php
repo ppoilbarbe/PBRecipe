@@ -485,4 +485,18 @@ class DisplayTest extends TestCase
         $html = parse_markers('[RECIPE:TARTE:a] et [RECIPE:TARTE] et [TECH:BRUNOISE:b]');
         $this->assertSame(3, substr_count($html, '<a '));
     }
+
+    // ── asset_url ──────────────────────────────────────────────────────────
+
+    public function testAssetUrlVersionFollowsContent(): void
+    {
+        $root = dirname((new ReflectionFunction('asset_url'))->getFileName(), 2);
+        $hash = substr(md5_file($root . '/js/recipe.js'), 0, 8);
+        $this->assertSame('js/recipe.js?v=' . $hash, asset_url('js/recipe.js'));
+    }
+
+    public function testAssetUrlMissingFileHasNoVersion(): void
+    {
+        $this->assertSame('js/absent.js', asset_url('js/absent.js'));
+    }
 }

@@ -481,6 +481,9 @@ resources/
     js/tom-select.min.js      Tom Select (vendored).
     js/recipe.js              Opens category <details>. Initialises Tom Select on #ts-cat,
                               #ts-ing, #ts-src (remove_button plugin, unlimited maxOptions).
+                              Touch and keyboard image viewer (<dialog class="image-viewer">);
+                              hover enlargement is CSS only, disabled by html.touch-input.
+                              An image inside a link is not enlarged on touch: the link wins.
 ```
 
 ## YAML export format

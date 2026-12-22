@@ -252,7 +252,7 @@ description of a technique, and presentation of the site.
      - link to another recipe
    * - **[IMG]**
      - ``[IMG:RECIPE_CODE:IMAGE_CODE]``
-     - thumbnail, enlarged on mouse-over
+     - thumbnail, which can be enlarged
    * - **[TECH]**
      - ``[TECH:CODE]`` or ``[TECH:CODE:text]``
      - link to the explanation of a technique
@@ -307,6 +307,20 @@ saved, to appear in the list.  Both codes are required:
     [IMG:CUSTARD:TEXTURE]
 
 The image has no text or caption of its own.
+
+On the site, visitors can enlarge the images of a recipe (main image, gallery
+and images in the texts):
+
+- with a mouse, by placing the pointer over the image;
+- on a touch screen, by touching the image, then touching anywhere to close it;
+- with the keyboard, by reaching the image with :kbd:`Tab` and pressing
+  :kbd:`Enter`, then :kbd:`Esc` to close it.
+
+.. note::
+
+   An image marker can be used as the text of a web link, which makes the image
+   clickable.  The link then has priority: touching the image follows the link
+   and does not enlarge it.  It is still enlarged with a mouse.
 
 Link to a technique: [TECH]
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~

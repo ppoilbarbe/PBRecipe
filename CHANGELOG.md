@@ -27,6 +27,11 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
   `[TECH:CODE:text]` show the given text instead of the recipe name or technique
   title. The [RECETTE] and [TECH] buttons of the editor have a "Texte affiché"
   field, filled with the selected text. The PHP site must be exported again.
+- **PHP site — images on touch screens** (#6): touching a recipe image enlarges
+  it, touching anywhere closes it without activating what is underneath. An
+  image used as a link still follows the link. Images can also be enlarged with
+  the keyboard (Tab, Enter, Esc). Nothing changes with a mouse. The PHP site
+  must be exported again.
 
 ### Changed
 
@@ -45,6 +50,10 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
 - **YAML export/import — sources**: the shortcut of the sources is now included;
   it was lost when restoring a backup. Older files are still accepted, but
   earlier versions cannot read the sources of the new files correctly.
+- **PHP site — browser cache**: the addresses of the scripts and style sheets
+  now include a version that follows their content; browsers could keep using
+  the old files after an export (#6). In integration mode, the host site loads
+  `recipes.css` itself and must do the same.
 - **PHP site on PostgreSQL**: reading the site labels and presentation used
   MariaDB-only quoting, a syntax error on PostgreSQL that broke every page.
 - **PHP site — page title**: the browser tab of the home, search and technique
