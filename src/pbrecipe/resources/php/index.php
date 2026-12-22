@@ -48,6 +48,7 @@ try {
         'no_group_label'       => 'Ne pas grouper',
     ], array_filter($_globals, fn($v) => $v !== ''));
     $SITE_TITLE        = $STRINGS['site_title'];
+    $page_title        = h($SITE_TITLE);
     $SITE_PRESENTATION = $_globals['presentation'] ?? '';
 
     // ── Routing ──────────────────────────────────────────────────────────────────
@@ -76,7 +77,7 @@ try {
         if ($recipe === null) {
             $body = '<p class="error">Recette introuvable : ' . h($recipe_code) . '</p>';
         } else {
-            $page_title = h($recipe['name']) . ' — ' . $SITE_TITLE;
+            $page_title = h($recipe['name']) . ' — ' . h($SITE_TITLE);
             $body       = render_recipe($recipe, $STRINGS);
         }
 
@@ -100,12 +101,8 @@ try {
         $techniques  = get_all_techniques();
         $sources     = get_all_sources();
 
-        if ($SITE_PRESENTATION !== '') {
-            $body .= "<details class=\"site-presentation-block\">\n";
-            $body .= "  <summary>" . h($STRINGS['presentation_label'] ?? $SITE_TITLE) . "</summary>\n";
-            $body .= "  <div class=\"site-presentation\">" . parse_markers($SITE_PRESENTATION, true) . "</div>\n";
-            $body .= "</details>\n";
-        }
+        $body .= render_presentation($SITE_PRESENTATION, get_site_banner(),
+                                     $STRINGS['presentation_label'] ?? $SITE_TITLE);
 
         $body .= render_search_form(
             $categories, $ingredients, $techniques, $STRINGS, $sources,
@@ -130,7 +127,7 @@ try {
     }
 } catch (PDOException | DbConnectionError $e) {
     http_response_code(500);
-    $page_title = $SITE_TITLE;
+    $page_title = h($SITE_TITLE);
     $body       = render_db_error($e);
 }
 

@@ -11,7 +11,6 @@ web export for publication on a local or remote server.
    :caption: Contents
 
    user_guide
-   api
 
 .. toctree::
    :maxdepth: 2
@@ -20,6 +19,13 @@ web export for publication on a local or remote server.
    php_export
    dom_main
    dom_recipe
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Development
+
+   database
+   api
 
 .. toctree::
    :maxdepth: 1

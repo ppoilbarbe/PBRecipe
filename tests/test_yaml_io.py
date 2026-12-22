@@ -262,3 +262,32 @@ def test_import_media_too_large_raises(db, tmp_path, monkeypatch):
     _write_yaml(path, doc)
     with pytest.raises(ValueError):
         YamlImport(db).run(str(path))
+
+
+def _import_sources(db, tmp_path, text):
+    path = tmp_path / "sources.yaml"
+    path.write_text(text, encoding="utf-8")
+    YamlImport(db).run(path)
+    return {s.name: s.shortcut for s in db.list_sources()}
+
+
+def test_source_shortcut_roundtrip(db, tmp_path):
+    db.save_source(Source(name="Larousse gastronomique", shortcut="Larousse"))
+    db.save_source(Source(name="Grand-mère"))
+    expected = {"Larousse gastronomique": "Larousse", "Grand-mère": ""}
+    YamlExport(db).run(tmp_path / "x.yaml")
+    YamlImport(db).run(tmp_path / "x.yaml", replace=True)
+    assert {s.name: s.shortcut for s in db.list_sources()} == expected
+
+
+def test_sources_old_format_keeps_shortcut(db, tmp_path):
+    db.save_source(Source(name="Larousse", shortcut="L"))
+    result = _import_sources(db, tmp_path, "sources: [Larousse, Autre, 1984]\n")
+    assert result == {"Larousse": "L", "Autre": "", "1984": ""}
+
+
+def test_sources_shortcut_updated_or_kept(db, tmp_path):
+    db.save_source(Source(name="A", shortcut="old"))
+    db.save_source(Source(name="B", shortcut="kept"))
+    text = "sources: [{name: A, shortcut: new}, {name: B}, {shortcut: x}]\n"
+    assert _import_sources(db, tmp_path, text) == {"A": "new", "B": "kept"}

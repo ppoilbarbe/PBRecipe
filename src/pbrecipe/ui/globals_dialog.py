@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Philippe Poilbarbe <philippe@cardolan.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Content and appearance dialog: HTML presentation, labels and image limits."""
+"""Content and appearance dialog: HTML presentation, banner, labels and image
+limits."""
 
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ from pbrecipe.constants import (
     DEFAULT_MEDIA_MAX_W,
 )
 from pbrecipe.database import Database
+from pbrecipe.ui.banner_tab import BannerTab
 from pbrecipe.ui.html_editor import HtmlEditor
 
 _STRING_LABELS: dict[str, str] = {
@@ -88,6 +90,17 @@ class GlobalsDialog(QDialog):
         self._presentation_editor = HtmlEditor()
         pres_layout.addWidget(self._presentation_editor)
         tabs.addTab(pres_widget, "Présentation")
+
+        # ── Onglet Bannière/logo ──────────────────────────────────────────
+        self._banner_tab = BannerTab(
+            self._presentation_editor.get_html,
+            lambda: (
+                self._media_max_w_spin.value(),
+                self._media_max_h_spin.value(),
+                self._jpeg_quality_spin.value(),
+            ),
+        )
+        tabs.addTab(self._banner_tab, "Bannière/logo")
 
         # ── Onglet Libellés ───────────────────────────────────────────────
         strings_widget = QWidget()
@@ -166,6 +179,8 @@ class GlobalsDialog(QDialog):
         techniques = [(t.code, t.title) for t in self._db.list_techniques()]
         self._presentation_editor.set_references(recipes, image_keys, techniques)
         self._presentation_editor.set_image_fetcher(self._db.get_media_data)
+        self._banner_tab.set_references(recipes, techniques, self._db.get_media_data)
+        self._banner_tab.load(self._db.get_site_banner())
 
         for key, edit in self._string_edits.items():
             edit.setText(data.get(key, ""))
@@ -201,6 +216,7 @@ class GlobalsDialog(QDialog):
         data["media_max_h"] = str(self._media_max_h_spin.value())
         data["media_jpeg_quality"] = str(self._jpeg_quality_spin.value())
         self._db.set_globals(data)
+        self._db.save_site_banner(self._banner_tab.get_banner())
         self.accept()
 
 

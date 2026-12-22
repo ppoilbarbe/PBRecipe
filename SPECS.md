@@ -76,7 +76,8 @@ ingredients(id PK, name ≤50 NN,
             name_plural ≤50 DEF'')              # name_plural: optional plural form
 equipment(id PK, name ≤50 NN,
           name_plural ≤50 DEF'')               # known kitchen equipment
-sources(id PK, name TEXT NN)                   # TEXT (no length limit), may contain HTML
+sources(id PK, name TEXT NN,                   # TEXT (no length limit), may contain HTML
+        shortcut DEF'')
 techniques(code ≤10 PK, title ≤200 NN, description TEXT)
 difficulty_levels(level 0-3 PK, label ≤50 DEF'',
                   hide_label BOOLEAN DEF False,  # hide label, keep icon + tooltip
@@ -101,6 +102,11 @@ recipe_media(id PK, recipe_code→recipes, position,
              code ≤20 NN,        # reference in [IMG:CODE]
              mime_type ≤50 NN DEF'image/jpeg',
              data BLOB NN)       # binary image data
+site_banner(id PK = 1,           # single row: banner/logo of the home page
+            position ≤10 DEF'above',  # above | left | right of the presentation
+            width INT DEF 0, height INT DEF 0,  # % of the image's own size, 0 = auto
+            mime_type ≤50 DEF'image/jpeg',
+            data BLOB?)          # NULL if no image
 ```
 
 All FKs: ON DELETE CASCADE (children) or SET NULL (optional refs).
@@ -114,9 +120,10 @@ Migration at schema creation:
   `recipe_ingredients.ingredient_plural` are absent → `ALTER TABLE … ADD COLUMN …`.
 - v4: `_ensure_bool_columns()` — if `difficulty_levels.hide_label` is absent →
   `ALTER TABLE difficulty_levels ADD COLUMN hide_label BOOLEAN NOT NULL DEFAULT FALSE`.
-- `equipment` and `recipe_equipment` are created by `metadata.create_all()` on
+- `equipment`, `recipe_equipment` and `site_banner` are created by `metadata.create_all()` on
   older databases; they are not part of `_EXPECTED_TABLES`, so a database
-  without them is still recognized as a PBRecipe schema.
+  without them is still recognized as a PBRecipe schema. Each table added this
+  way is logged (`Migration : table … créée`).
 - Last step of `create_schema()`: every existing table must contain all the
   columns of the schema, otherwise `SchemaMismatchError` (subclass of
   `RuntimeError`, attribute `missing`: list of "table.column") is raised.
@@ -428,7 +435,7 @@ resources/
   php/
     lib/.htaccess             Options -Indexes / Deny from all (protects all of lib/)
     lib/config.php.tpl        template $DB_TYPE/$DB_HOST/…/$STRINGS_PHP/$SITE_TITLE/$SITE_TYPE
-    media.php                 serves images from DB (GET ?code=CODE or ?diff=N) — at the root
+    media.php                 serves images from DB (GET ?code=CODE, ?diff=N or ?banner=HASH) — at the root
                               of the export because lib/ is protected by .htaccess
                               Disk cache in media/: writes the file on first access,
                               serves from memory if the directory is not accessible.
@@ -490,11 +497,18 @@ ingredients:
 equipment:
   - {name: Fouet, name_plural: Fouets}
   - {name: Moule à manqué, name_plural: Moules à manqué}
-sources: [Larousse Gastronomique]
+sources:                   # plain names are still accepted on import (≤ 2026.15)
+  - {name: Larousse Gastronomique, shortcut: Larousse}
 techniques:
   - code: BAIN_MA
     title: Bain-marie
     description: "<p>…</p>"
+site_banner:               # only present if an image is defined
+  position: left           # above | left | right
+  width: 50                # % of the image's own width, 0 = auto
+  height: 0
+  mime_type: image/png
+  data: "<base64>"
 difficulty_levels:
   - level: 0
     label: ""

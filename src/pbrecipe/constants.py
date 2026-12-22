@@ -47,6 +47,12 @@ MAX_DIFFICULTY_LABEL = 50
 # globals
 MAX_GLOBAL_KEY = 50
 
+# site_banner
+BANNER_POSITIONS = ("above", "left", "right")  # relative to the presentation text
+DEFAULT_BANNER_POSITION = "above"
+MAX_BANNER_POSITION = 10
+MAX_BANNER_PERCENT = 500  # displayed size, % of the image's own size (0 = auto)
+
 # Business rules
 MIN_DIFFICULTY = 0
 MAX_DIFFICULTY = 6  # max level value ever storable

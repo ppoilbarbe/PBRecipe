@@ -110,10 +110,24 @@ category
    :members:
    :undoc-members:
 
+banner
+~~~~~~
+
+.. automodule:: pbrecipe.models.banner
+   :members:
+   :undoc-members:
+
 difficulty
 ~~~~~~~~~~
 
 .. automodule:: pbrecipe.models.difficulty
+   :members:
+   :undoc-members:
+
+equipment
+~~~~~~~~~
+
+.. automodule:: pbrecipe.models.equipment
    :members:
    :undoc-members:
 
@@ -197,6 +211,13 @@ ingredient\_list\_editor
    :members:
    :undoc-members:
 
+equipment\_list\_editor
+~~~~~~~~~~~~~~~~~~~~~~~
+
+.. automodule:: pbrecipe.ui.equipment_list_editor
+   :members:
+   :undoc-members:
+
 media\_tab
 ~~~~~~~~~~
 
@@ -229,6 +250,13 @@ consistency\_dialog
 ~~~~~~~~~~~~~~~~~~~
 
 .. automodule:: pbrecipe.ui.consistency_dialog
+   :members:
+   :undoc-members:
+
+banner\_tab
+~~~~~~~~~~~
+
+.. automodule:: pbrecipe.ui.banner_tab
    :members:
    :undoc-members:
 
@@ -269,7 +297,19 @@ ui.dialogs
    :members:
    :undoc-members:
 
+.. automodule:: pbrecipe.ui.dialogs.equipment_dialog
+   :members:
+   :undoc-members:
+
+.. automodule:: pbrecipe.ui.dialogs.image_preview_dialog
+   :members:
+   :undoc-members:
+
 .. automodule:: pbrecipe.ui.dialogs.ingredient_dialog
+   :members:
+   :undoc-members:
+
+.. automodule:: pbrecipe.ui.dialogs.media_dialog
    :members:
    :undoc-members:
 

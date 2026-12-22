@@ -16,6 +16,8 @@ from sqlalchemy import (
 )
 
 from pbrecipe.constants import (
+    DEFAULT_BANNER_POSITION,
+    MAX_BANNER_POSITION,
     MAX_CATEGORY_NAME,
     MAX_DIFFICULTY_LABEL,
     MAX_EQUIPMENT_AFFIX,
@@ -190,4 +192,22 @@ t_globals = Table(
     metadata,
     Column("key", String(MAX_GLOBAL_KEY), primary_key=True),
     Column("value", Text, nullable=False, default=""),
+)
+
+# Bannière/logo du site : une seule ligne (id = 1). Table à part de globals, dont
+# la valeur (TEXT) est limitée à 64 Ko sur MariaDB et relue à chaque page PHP.
+t_site_banner = Table(
+    "site_banner",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=False),
+    Column(
+        "position",
+        String(MAX_BANNER_POSITION),
+        nullable=False,
+        default=DEFAULT_BANNER_POSITION,
+    ),
+    Column("width", Integer, nullable=False, default=0),  # % de l'image, 0 = auto
+    Column("height", Integer, nullable=False, default=0),  # % de l'image, 0 = auto
+    Column("mime_type", String(MAX_MIME_TYPE), nullable=False, default="image/jpeg"),
+    Column("data", LargeBinary(MAX_MEDIA_BYTES), nullable=True),  # None si aucune image
 )

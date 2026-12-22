@@ -254,10 +254,40 @@ function get_globals_map(): array {
     static $cache = null;
     if ($cache !== null) return $cache;
     $cache = [];
-    foreach (db_connect()->query('SELECT `key`, value FROM globals')->fetchAll() as $r) {
+    // « key » est réservé sur MariaDB, sauf qualifié par la table ; les accents
+    // graves sont refusés par PostgreSQL.
+    foreach (db_connect()->query('SELECT globals.key, value FROM globals')->fetchAll() as $r) {
         $cache[$r['key']] = $r['value'];
     }
     return $cache;
+}
+
+/** Convert a % of an image's own dimension to px (0 = auto, or unknown size). */
+function percent_to_px(int $natural, int $percent): int {
+    return $natural > 0 && $percent > 0 ? max((int)round($natural * $percent / 100), 1) : 0;
+}
+
+/**
+ * Return the site banner as ['src' => …, 'position' => …, 'width' => …,
+ * 'height' => …] (displayed size in px, 0 = auto), or null if no image is
+ * defined. The database stores the size as a % of the image's own dimensions.
+ */
+function get_site_banner(): ?array {
+    $row = db_connect()->query(
+        'SELECT position, width, height, data FROM site_banner WHERE id = 1'
+    )->fetch(PDO::FETCH_ASSOC);
+    if (!$row) return null;
+    $data = $row['data'];
+    if (is_resource($data)) { $data = stream_get_contents($data); }
+    if ($data === null || $data === '') return null;
+    $size = @getimagesizefromstring($data) ?: [0, 0];
+    return [
+        // Empreinte dans l'URL : une image modifiée échappe au cache du navigateur
+        'src'      => 'media.php?banner=' . md5($data),
+        'position' => (string)$row['position'],
+        'width'    => percent_to_px($size[0], (int)$row['width']),
+        'height'   => percent_to_px($size[1], (int)$row['height']),
+    ];
 }
 
 /** Return sources used by at least one recipe, ordered by name. */

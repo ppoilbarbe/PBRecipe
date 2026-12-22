@@ -172,6 +172,74 @@ function parse_markers(string $html, bool $tech_standalone = false): string {
     return $html;
 }
 
+/** Return the inline CSS giving the banner its requested size (0 = auto). */
+function banner_style(int $width, int $height): string {
+    if ($width > 0 && $height > 0) {
+        // aspect-ratio : les proportions demandées survivent à max-width
+        return "width:{$width}px;height:auto;aspect-ratio:{$width}/{$height}";
+    }
+    if ($width > 0)  return "width:{$width}px";
+    if ($height > 0) return "height:{$height}px;object-fit:contain";
+    return '';
+}
+
+/**
+ * Inline script restoring the open/closed state chosen by the visitor for the
+ * element just before it. Inline and right after the block, so that a closed
+ * block is never seen open first. localStorage is shared by the whole domain:
+ * the key contains the site directory, each recipe site keeps its own state.
+ */
+function presentation_state_script(): string {
+    return <<<'HTML'
+<script>
+(function () {
+  var block = document.currentScript.previousElementSibling;
+  // Répertoire du site, identique avec ou sans « index.php »
+  var key = 'pbrecipe:presentation:' + location.pathname.replace(/[^\/]*$/, '');
+  // localStorage peut être interdit par le navigateur : le bloc reste utilisable
+  try {
+    if (localStorage.getItem(key) === 'closed') block.open = false;
+  } catch (e) {}
+  var last = block.open;
+  block.addEventListener('toggle', function () {
+    if (block.open === last) return;  // événement émis au chargement
+    last = block.open;
+    try { localStorage.setItem(key, last ? 'open' : 'closed'); } catch (e) {}
+  });
+})();
+</script>
+
+HTML;
+}
+
+/**
+ * Collapsible presentation block of the home page: text and optional banner
+ * (see get_site_banner()). The banner position is only a CSS class on
+ * .site-presentation. Open by default, then as the visitor last left it.
+ * Returns '' if there is neither text nor banner.
+ */
+function render_presentation(string $presentation, ?array $banner, string $label): string {
+    if ($presentation === '' && $banner === null) return '';
+    $class = 'site-presentation';
+    $img   = '';
+    if ($banner !== null) {
+        $position = in_array($banner['position'], ['above', 'left', 'right'], true)
+                  ? $banner['position'] : 'above';
+        $class .= ' banner-' . $position;
+        $style  = banner_style($banner['width'], $banner['height']);
+        $img    = '    <img class="site-banner" src="' . h($banner['src']) . '" alt=""'
+                . ($style !== '' ? ' style="' . $style . '"' : '') . ">\n";
+    }
+    $html  = "<details class=\"site-presentation-block\" open>\n";
+    $html .= "  <summary>" . h($label) . "</summary>\n";
+    $html .= "  <div class=\"$class\">\n" . $img;
+    if ($presentation !== '') {
+        $html .= "    <div class=\"site-presentation-text\">" . parse_markers($presentation, true) . "</div>\n";
+    }
+    $html .= "  </div>\n</details>\n" . presentation_state_script();
+    return $html;
+}
+
 /**
  * Return the display name of reference $kind ('unit', 'ingredient',
  * 'equipment') in a recipe row: the plural form when "{$kind}_plural" is set

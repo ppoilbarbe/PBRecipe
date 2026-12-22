@@ -26,7 +26,12 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import Connection, Engine
 
-from pbrecipe.constants import MAX_DIFFICULTY, MAX_SOURCE_SHORTCUT, MIN_DIFFICULTY
+from pbrecipe.constants import (
+    BANNER_POSITIONS,
+    MAX_DIFFICULTY,
+    MAX_SOURCE_SHORTCUT,
+    MIN_DIFFICULTY,
+)
 from pbrecipe.database.schema import (
     metadata,
     t_categories,
@@ -39,6 +44,7 @@ from pbrecipe.database.schema import (
     t_recipe_ingredients,
     t_recipe_media,
     t_recipes,
+    t_site_banner,
     t_sources,
     t_techniques,
     t_units,
@@ -52,6 +58,7 @@ from pbrecipe.models import (
     RecipeEquipment,
     RecipeIngredient,
     RecipeMedia,
+    SiteBanner,
     Source,
     Technique,
     Unit,
@@ -60,7 +67,7 @@ from pbrecipe.models import (
 _log = logging.getLogger(__name__)
 
 # Minimal set identifying a PBRecipe schema. Tables added later (e.g. equipment,
-# recipe_equipment) are deliberately left out: older databases lacking them
+# recipe_equipment, site_banner) are deliberately left out: older databases lacking them
 # must still be recognized, create_schema() then adds them.
 _EXPECTED_TABLES = frozenset(
     {
@@ -174,7 +181,12 @@ class Database:
 
     def create_schema(self) -> None:
         assert self._engine
+        existing = set(inspect(self._engine).get_table_names())
         metadata.create_all(self._engine)
+        if existing:
+            for table in metadata.sorted_tables:
+                if table.name not in existing:
+                    _log.info("Migration : table %s créée", table.name)
         with self._engine.begin() as conn:
             self._ensure_bool_columns(
                 conn
@@ -230,6 +242,7 @@ class Database:
                 t_categories,
                 t_difficulty_levels,
                 t_globals,
+                t_site_banner,
             ):
                 conn.execute(delete(tbl))
         _log.debug("Base vidée")
@@ -322,6 +335,7 @@ class Database:
     _BLOB_COLUMNS: list[tuple[str, str, str]] = [
         ("recipe_media", "data", "NOT NULL"),
         ("difficulty_levels", "data", "NULL"),
+        ("site_banner", "data", "NULL"),
     ]
 
     def _ensure_mediumblob(self, conn: Connection) -> None:
@@ -1105,3 +1119,40 @@ class Database:
             for key, value in data.items():
                 conn.execute(insert(t_globals).values(key=key, value=value))
         _log.info("Paramètres globaux mis à jour : %d clé(s)", len(data))
+
+    # ------------------------------------------------------------------
+    # Site banner
+    # ------------------------------------------------------------------
+
+    _BANNER_ID = 1  # table à ligne unique
+
+    def get_site_banner(self) -> SiteBanner:
+        """Return the site banner (default values, no image, if never saved)."""
+        with self._tx() as conn:
+            row = conn.execute(
+                select(t_site_banner).where(t_site_banner.c.id == self._BANNER_ID)
+            ).fetchone()
+        if row is None:
+            return SiteBanner()
+        return SiteBanner(
+            position=row.position,
+            width=row.width,
+            height=row.height,
+            mime_type=row.mime_type,
+            data=bytes(row.data) if row.data else None,
+        )
+
+    def save_site_banner(self, banner: SiteBanner) -> None:
+        """Replace the site banner (``data=None`` removes the image)."""
+        if banner.position not in BANNER_POSITIONS:
+            raise ValueError(f"Position de bannière invalide : {banner.position}")
+        with self._tx() as conn:
+            conn.execute(delete(t_site_banner))
+            conn.execute(
+                insert(t_site_banner).values(id=self._BANNER_ID, **asdict(banner))
+            )
+        _log.info(
+            "Bannière du site mise à jour : position=%s, %d octet(s)",
+            banner.position,
+            len(banner.data or b""),
+        )

@@ -554,11 +554,33 @@ details:not([open]) .category-name::before { content: '▸ '; }
 }
 .site-presentation p + p { margin-top: .6rem; }
 
+/* Bannière/logo : la position dépend uniquement de la classe banner-*
+   (above, left, right) portée par .site-presentation. */
+.site-banner { display: block; max-width: 100%; }
+.site-presentation-text { flex: 1; min-width: 0; }
+.banner-above > .site-banner { margin: 0 auto .75rem; }  /* centrée horizontalement */
+.banner-left,
+.banner-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+.banner-right { flex-direction: row-reverse; }
+/* align-self : seule l'image est centrée verticalement, le texte reste en haut */
+.banner-left > .site-banner,
+.banner-right > .site-banner { flex: none; max-width: 50%; align-self: center; }
+
 
 /* ══════════════════════════════════════════════════════════════════════════════
    7. RESPONSIVE — adaptation écrans étroits (mobiles)
    ══════════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 600px) {
+  /* Bannière : toujours au-dessus du texte */
+  .banner-left,
+  .banner-right { display: block; }
+  .banner-left > .site-banner,
+  .banner-right > .site-banner { max-width: 100%; margin: 0 auto .75rem; }
+
   /* Formulaire de recherche : chaque filtre prend toute la largeur */
   .search-filter-group {
     flex: 1 1 100%;

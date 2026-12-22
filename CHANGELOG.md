@@ -7,11 +7,48 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
 
 ## [Unreleased]
 
+### Added
+
+- **Content and appearance — "Bannière/logo" tab** (#3): an image can be shown
+  with the presentation text on the home page of the PHP site, above, to the
+  left or to the right of it, with an optional display width and height, in
+  percent of the image's own size (0 = auto). The tab shows the image dimensions
+  before and after the percentages are applied, and has a live preview using the
+  presentation text being edited, even unsaved.
+- **Database**: new `site_banner` table holding the image and its settings. It
+  is created automatically when an existing database is opened or exported. A
+  PHP site exported with this version needs the upgraded database.
+- **YAML export/import**: the banner is included (`site_banner` key).
+- **PHP site**: `media.php?banner=…` serves the banner; the position is only a
+  CSS class (`banner-above`, `banner-left`, `banner-right`). The banner is
+  centred horizontally above the text, vertically beside it, and always above
+  the text on narrow screens.
+
 ### Changed
 
+- **PHP site — presentation block**: open by default instead of collapsed; the
+  visitor's choice to collapse or reopen it is remembered by the browser
+  (`localStorage`), separately for each recipe site of the same domain.
 - **Consistency check**: much faster on large databases, as is the PHP export
   from the GUI, which runs it first. Recipe texts and image codes are now read
   with one query each, instead of loading every recipe with its images.
+- **Documentation**: the database schema diagram moves from the README to a new
+  developer page of the Sphinx documentation, next to the API reference; the
+  missing `sources.shortcut` column is added.
+
+### Fixed
+
+- **YAML export/import — sources**: the shortcut of the sources is now included;
+  it was lost when restoring a backup. Older files are still accepted, but
+  earlier versions cannot read the sources of the new files correctly.
+- **PHP site on PostgreSQL**: reading the site labels and presentation used
+  MariaDB-only quoting, a syntax error on PostgreSQL that broke every page.
+- **PHP site — page title**: the browser tab of the home, search and technique
+  pages now shows the configured site title instead of always "Mes Recettes";
+  special characters in it are escaped.
+- **Documentation**: wrong menu names, list of exported files, Python export
+  example and page structure diagrams; missing modules added to the API
+  reference.
 
 ## [2026.15] — 2026-12-21
 

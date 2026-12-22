@@ -401,4 +401,57 @@ class DisplayTest extends TestCase
         $this->assertStringContainsString('?RECIPE=GATEAU', $html);
         $this->assertStringContainsString('#tech-BRUNOISE', $html);
     }
+
+    // ── render_presentation() — bannière/logo ────────────────────────────────
+
+    private function banner(array $overrides = []): array
+    {
+        return $overrides + ['src' => 'media.php?banner=x', 'position' => 'left', 'width' => 0, 'height' => 0];
+    }
+
+    public function testPresentationEmpty(): void
+    {
+        $this->assertSame('', render_presentation('', null, 'Site'));
+    }
+
+    public function testPresentationWithoutBanner(): void
+    {
+        $html = render_presentation('<p>Bonjour</p>', null, 'Site');
+        $this->assertStringContainsString('class="site-presentation"', $html);
+        $this->assertStringContainsString('<p>Bonjour</p>', $html);
+        $this->assertStringNotContainsString('<img', $html);
+    }
+
+    public function testPresentationOpenByDefaultWithStateScript(): void
+    {
+        $html = render_presentation('<p>x</p>', null, 'Site');
+        $this->assertStringContainsString('<details class="site-presentation-block" open>', $html);
+        // Le script cible l'élément qui le précède immédiatement
+        $this->assertStringContainsString("</details>\n<script>", $html);
+    }
+
+    public function testPresentationBannerPositionIsAClass(): void
+    {
+        foreach (['above', 'left', 'right'] as $position) {
+            $html = render_presentation('<p>x</p>', $this->banner(['position' => $position]), 'Site');
+            $this->assertStringContainsString("class=\"site-presentation banner-$position\"", $html);
+        }
+        $html = render_presentation('<p>x</p>', $this->banner(['position' => '"><b>']), 'Site');
+        $this->assertStringContainsString('banner-above', $html);
+    }
+
+    public function testPresentationBannerWithoutText(): void
+    {
+        $html = render_presentation('', $this->banner(), 'Site');
+        $this->assertStringContainsString('class="site-banner"', $html);
+        $this->assertStringNotContainsString('site-presentation-text', $html);
+    }
+
+    public function testBannerStyle(): void
+    {
+        $this->assertSame('', banner_style(0, 0));
+        $this->assertSame('width:200px', banner_style(200, 0));
+        $this->assertStringContainsString('height:80px', banner_style(0, 80));
+        $this->assertStringContainsString('aspect-ratio:200/80', banner_style(200, 80));
+    }
 }

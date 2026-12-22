@@ -1,8 +1,10 @@
 # SPDX-FileCopyrightText: Philippe Poilbarbe <philippe@cardolan.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Data models: Category, DifficultyLevel, Equipment, Ingredient, Recipe,
-RecipeEquipment, RecipeIngredient, RecipeMedia, Source, Technique and Unit."""
+RecipeEquipment, RecipeIngredient, RecipeMedia, SiteBanner, Source, Technique
+and Unit."""
 
+from pbrecipe.models.banner import SiteBanner
 from pbrecipe.models.category import Category
 from pbrecipe.models.difficulty import DifficultyLevel
 from pbrecipe.models.equipment import Equipment
@@ -26,6 +28,7 @@ __all__ = [
     "RecipeEquipment",
     "RecipeIngredient",
     "RecipeMedia",
+    "SiteBanner",
     "Source",
     "Technique",
     "Unit",

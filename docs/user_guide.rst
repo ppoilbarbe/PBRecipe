@@ -243,22 +243,45 @@ an information dialog confirms that the database is consistent.
 Globals
 -------
 
-**Outils → Présentation et libellés…** manages application-wide strings used in
-the web export (site title, footer text, etc.).
+**Outils → Contenu et apparence…** manages the content shared by the whole site:
+
+- **Présentation** — text shown at the top of the home page, in a block that
+  visitors can collapse (their browser remembers the choice);
+- **Bannière/logo** — image shown with that text.  *Définir…* picks an image
+  file and *Retirer* removes it; the image can be placed above, to the left or
+  to the right of the text.  Its width and height are given in percent of the
+  image's own size (100 = actual size, 0 = automatic: with a single value the
+  proportions are kept), and the dimensions before and after applying the
+  percentages are shown.  An image narrower than the frame is centred above the
+  text; an image shorter than the text is centred vertically beside it.  The
+  preview uses the presentation text as currently edited and is only an
+  approximation of the browser rendering;
+- **Libellés** — application and site labels (site title, etc.);
+- **Médias** — maximum image sizes and JPEG quality.
+
+Changes, including the image, are stored in the database when the dialog is
+validated with *OK*.
 
 PHP web export
 --------------
 
-**File → Export PHP** (or ``--export-php``) generates a set of PHP files in
+**Fichier → Export PHP** (or ``--export-php``) generates a set of PHP files in
 the configured output directory.  The export includes:
 
-- ``index.php`` — entry point with search and listing
-- ``recipe.php`` — recipe detail page
-- ``display.php`` — shared rendering helpers
-- ``db.php`` — database access layer
-- ``search.php`` — search logic
-- ``config.php`` — generated configuration (strings, DB credentials)
-- Vendored JS/CSS assets (Tom Select for search)
+- ``index.php`` — single entry point for all pages (listing, search, recipe,
+  technique)
+- ``media.php`` — serves the images stored in the database
+- ``lib/`` — PHP code, not directly accessible from a browser:
+
+  - ``config.php`` — generated configuration (DB credentials, site settings)
+  - ``db.php`` — database connection
+  - ``recipe.php`` — recipe queries and search
+  - ``display.php`` — HTML rendering
+  - ``search.php`` — search form
+  - ``technique.php`` — technique loading and rendering
+
+- ``css/`` and ``js/`` — style sheets and scripts, including Tom Select
+- ``media/`` — image cache, filled by ``media.php``
 
 The generated site requires only PHP 7.4+ and a database accessible from the
 web server; no framework is needed.
@@ -266,7 +289,7 @@ web server; no framework is needed.
 YAML import / export
 --------------------
 
-**File → Export YAML** (or ``--export-yaml``) serialises all recipes to a
+**Fichier → Exporter YAML** (or ``--export-yaml``) serialises all recipes to a
 single YAML file.  The same file can be used to seed a fresh database or
 transfer data between instances.
 

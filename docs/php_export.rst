@@ -35,7 +35,9 @@ Triggering the export
 ---------------------
 
 From the GUI
-    **File → Export PHP** opens a directory picker, then generates all files.
+    **Fichier → Export PHP** generates all files in the directory configured for
+    the database, or asks for one if it is not set or does not exist.
+    **Fichier → Export PHP sous…** always asks for the directory.
 
 From the command line
     .. code-block:: bash
@@ -52,7 +54,7 @@ From Python
         from pbrecipe.database import Database
 
         exporter = PhpExport(config, db, target=Path("/var/www/recipes"))
-        exporter.export()
+        exporter.run()
 
 Generated file layout
 ---------------------
@@ -161,6 +163,9 @@ All routes go through ``index.php``:
      - Recipe image (served from DB, optionally cached in ``media/``)
    * - ``media.php?diff=N``
      - Difficulty level icon (N = 0–3)
+   * - ``media.php?banner=HASH``
+     - Home page banner/logo.  ``HASH`` only defeats the browser cache when the
+       image changes
 
 Filters can be combined freely.  Within each multi-select dimension the
 ``or`` / ``and`` toggle controls whether a recipe must match **at least one**
@@ -218,7 +223,8 @@ Media server
 optional disk cache in ``media/`` to avoid repeated database reads:
 
 - Cache TTL: 7 200 seconds (2 hours).
-- Cache files are named ``<recipe>_<code>.<ext>`` or ``diff_<N>.<ext>``.
+- Cache files are named ``<recipe>_<code>.<ext>``, ``diff_<N>.<ext>`` or
+  ``banner.<ext>``.
 - The ``media/`` directory is created empty at each export run.
 - PostgreSQL ``BYTEA`` columns may return a stream resource; ``media.php``
   reads it with ``stream_get_contents()`` before writing the cache file.
@@ -298,6 +304,11 @@ All recipe-related queries.  Key functions:
 ``get_globals_map()``
     Returns all rows from the ``globals`` table as ``[key => value]``.
 
+``get_site_banner()``
+    Returns the URL, position and displayed size (px) of the banner/logo, or
+    ``null`` if no image is defined.  The size is computed from the percentages
+    stored in the database and the image's own dimensions.
+
 ``lib/display.php`` — HTML rendering
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -313,6 +324,13 @@ Stateless rendering functions that write directly to output:
     and label.  Icon data fetched from ``difficulty_levels`` on first call
     and cached in the global ``$DIFFICULTY_LEVELS``.
 
+``render_presentation(string $presentation, ?array $banner, string $label) : string``
+    Collapsible home page block with the presentation text and the banner.
+    The banner position is only a CSS class on ``.site-presentation``.
+    The block is open by default; an inline script stores the visitor's choice
+    in ``localStorage`` under ``pbrecipe:presentation:<site directory>``, so
+    several recipe sites on one domain do not share it.
+
 ``format_duration(int $minutes) : string``
     Converts minutes to a human-readable string: ``"1h 30min"``, ``"45min"``,
     ``"2h"``.
@@ -320,8 +338,8 @@ Stateless rendering functions that write directly to output:
 ``parse_markers(string $html, bool $tech_standalone) : string``
     Expands ``[RECIPE:…]``, ``[IMG:…]`` and ``[TECH:…]`` markers in
     rich-text HTML.  Recipe and technique name caches are populated once per
-    request.  Unknown image codes produce a ``<span class="img-missing">``
-    placeholder.
+    request.  Image codes are not checked: an unknown one gives a broken
+    image (``media.php`` answers 404).
 
 ``render_db_error(Throwable $e) : string``
     Readable error block shown by ``index.php`` (HTTP 500) when a database
@@ -354,10 +372,12 @@ Stateless rendering functions that write directly to output:
     a difficulty select and a technique select.  Active filter values are
     pre-selected.
 
+.. _php-database-view:
+
 Database schema (PHP view)
 --------------------------
 
-The tables queried by the PHP application:
+The tables queried by the PHP application (full schema: :doc:`database`):
 
 .. list-table::
    :header-rows: 1
@@ -398,6 +418,9 @@ The tables queried by the PHP application:
        ``data`` (BLOB)
    * - ``globals``
      - ``key`` (PK), ``value``
+   * - ``site_banner``
+     - ``id`` (always 1), ``position``, ``width``, ``height``, ``mime_type``,
+       ``data`` (BLOB)
 
 YAML backup and restore
 -----------------------
@@ -407,9 +430,9 @@ independently of the PHP export.
 
 Export (``--export-yaml``)
     Serialises all tables to a single YAML file.  Binary data
-    (``recipe_media.data``, ``difficulty_levels.data``) is encoded as
-    base64.  A modal progress window is shown for large databases
-    (appears after 500 ms).
+    (``recipe_media.data``, ``difficulty_levels.data``, ``site_banner.data``)
+    is encoded as base64.  A modal progress window is shown for large
+    databases (appears after 500 ms).
 
 Import
     Deserialises and *merges* into the target database:
@@ -417,6 +440,7 @@ Import
     - Reference items (categories, units, ingredients, equipment, sources) are
       auto-created if missing.
     - Techniques and difficulty levels are upserted.
+    - The site banner is replaced if the file contains one.
     - Recipes are created or updated.
     - Images exceeding 16 MB raise an explicit error
       (e.g. *"Recette CARBONARA, image PHOTO1 : 18.3 Mo dépasse la
@@ -509,11 +533,14 @@ CSS reference
      - Lightbox preview inside ``.recipe-img-ref``
    * - ``.tech-link``
      - ``<a>`` generated by a ``[TECH:…]`` marker
-   * - ``.img-missing``
-     - Placeholder when an ``[IMG:…]`` image is not found
    * - ``.no-print``
      - Applied to the gallery; hidden in print media query
    * - ``.error``
      - Error message paragraph
    * - ``.site-presentation-block`` / ``.site-presentation``
      - Optional site description block on the home page
+   * - ``.banner-above`` / ``.banner-left`` / ``.banner-right``
+     - Added to ``.site-presentation``: position of the banner relative to the
+       text (always above on narrow screens)
+   * - ``.site-banner`` / ``.site-presentation-text``
+     - Banner ``<img>`` and presentation text inside ``.site-presentation``

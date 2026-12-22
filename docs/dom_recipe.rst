@@ -158,9 +158,8 @@ Parsed markers in ``recipe-body`` / ``technique-body``
        body["div.recipe-body<br/>or div.technique-body"]
 
        body --> recipelink["a · href=?RECIPE=CODE<br/>(from [RECIPE:CODE])"]
-       body --> imgref["span.recipe-img-ref<br/>(from [IMG:CODE])"]
+       body --> imgref["span.recipe-img-ref<br/>(from [IMG:RECIPE:CODE])"]
        body --> techlink["a.tech-link · href=#tech-CODE<br/>(from [TECH:CODE])"]
-       body --> imgmiss["span.img-missing<br/>(image not found)"]:::opt
 
        imgref --> thumb["img.recipe-thumb · loading=lazy"]
        imgref --> imgprev["span.recipe-img-preview"]

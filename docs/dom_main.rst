@@ -43,8 +43,8 @@ HTML skeleton (standalone mode)
        main --> route{"Route"}
        route -- "?RECIPE=CODE" --> recipe["article.recipe<br/>→ see DOM — Recipe card"]
        route -- "?tech=CODE"   --> techpanel["section.recipe-techniques<br/>→ see Techniques panel"]
-       route -- "home"         --> home["form.search-form<br/>+ div.category-listing"]
-       route -- "search"       --> search["form.search-form<br/>+ ul.recipe-links.search-results"]
+       route -- "home"         --> home["details.site-presentation-block (optional)<br/>+ form.search-form<br/>+ div.category-listing"]
+       route -- "search"       --> search["details.site-presentation-block (optional)<br/>+ form.search-form<br/>+ ul.recipe-links.search-results"]
 
 Home route — category listing
 -----------------------------
@@ -55,8 +55,11 @@ Displayed when no search filter is active.
 .. mermaid::
 
    graph TD
+       classDef opt stroke-dasharray:5 5
+
        main["main.site-main"]
 
+       main --> pres["details.site-presentation-block<br/>→ see Presentation block"]:::opt
        main --> form["form.search-form<br/>→ see Search form"]
        main --> listing["div.category-listing"]
 
@@ -77,8 +80,11 @@ Displayed when at least one filter is active (``q``, ``cat``, ``ing`` or ``diff`
 .. mermaid::
 
    graph TD
+       classDef opt stroke-dasharray:5 5
+
        main["main.site-main"]
 
+       main --> pres["details.site-presentation-block<br/>→ see Presentation block"]:::opt
        main --> form["form.search-form<br/>→ see Search form"]
        main --> results{"Results?"}
 
@@ -87,6 +93,29 @@ Displayed when at least one filter is active (``q``, ``cat``, ``ing`` or ``diff`
 
        ul --> li["li (1 per recipe)"]
        li --> a["a · href=?RECIPE=CODE"]
+
+Presentation block (``details.site-presentation-block``)
+--------------------------------------------------------
+
+Present on the home and search routes if a presentation text or a banner is
+defined.  Open by default; the script that follows it restores the state last
+chosen by the visitor.
+
+
+.. mermaid::
+
+   graph TD
+       classDef opt stroke-dasharray:5 5
+
+       block["details.site-presentation-block · open"]
+       script["script (inline, next sibling)<br/>open/closed state in localStorage"]
+
+       block --> summary["summary · site title"]
+       block --> pres["div.site-presentation<br/>+ .banner-above, .banner-left or .banner-right<br/>(if a banner is defined)"]
+       block -.- script
+
+       pres --> img["img.site-banner<br/>(src=media.php?banner=HASH)"]:::opt
+       pres --> text["div.site-presentation-text<br/>(HTML + parsed markers)"]:::opt
 
 Technique route — ``?tech=CODE``
 --------------------------------
@@ -99,7 +128,6 @@ Displays a standalone technique (without a recipe card).
    graph TD
        main["main.site-main"]
 
-       main --> form["form.search-form<br/>→ see Search form"]
        main --> found{"Technique found?"}
 
        found -- "no"  --> err["p.error"]
@@ -114,7 +142,7 @@ Displays a standalone technique (without a recipe card).
 Search form (``form.search-form``)
 ----------------------------------
 
-Present in all routes of the main page.
+Present on the home and search routes.
 
 
 .. mermaid::

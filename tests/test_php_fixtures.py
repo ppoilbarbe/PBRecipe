@@ -2,6 +2,8 @@ import os
 from pathlib import Path
 
 import pytest
+from PySide6.QtCore import QBuffer, QIODevice
+from PySide6.QtGui import QImage
 
 from pbrecipe.database.database import Database
 from pbrecipe.models import (
@@ -11,10 +13,20 @@ from pbrecipe.models import (
     Recipe,
     RecipeEquipment,
     RecipeIngredient,
+    SiteBanner,
     Source,
     Technique,
     Unit,
 )
+
+
+def _png(width: int, height: int) -> bytes:
+    img = QImage(width, height, QImage.Format.Format_RGB32)
+    img.fill(0)
+    buf = QBuffer()
+    buf.open(QIODevice.OpenModeFlag.WriteOnly)
+    assert img.save(buf, "PNG")
+    return bytes(buf.data())
 
 
 def test_create_php_test_db():
@@ -115,6 +127,11 @@ def test_create_php_test_db():
             categories=[cat_entree.id],
             equipment=[RecipeEquipment(position=0, equipment_id=eq_fouet.id)],
         )
+    )
+
+    db.set_globals({"site_title": "Site de test"})
+    db.save_site_banner(
+        SiteBanner(position="left", width=50, mime_type="image/png", data=_png(40, 20))
     )
 
     db.disconnect()

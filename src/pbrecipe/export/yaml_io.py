@@ -11,7 +11,13 @@ from typing import Any
 
 from ruamel.yaml import YAML
 
-from pbrecipe.constants import MAX_MEDIA_BYTES
+from pbrecipe.constants import (
+    BANNER_POSITIONS,
+    DEFAULT_BANNER_POSITION,
+    MAX_BANNER_PERCENT,
+    MAX_MEDIA_BYTES,
+    MAX_SOURCE_SHORTCUT,
+)
 from pbrecipe.database import Database
 from pbrecipe.models import (
     Category,
@@ -22,6 +28,7 @@ from pbrecipe.models import (
     RecipeEquipment,
     RecipeIngredient,
     RecipeMedia,
+    SiteBanner,
     Source,
     Technique,
     Unit,
@@ -106,13 +113,25 @@ class YamlExport:
                     )
                 )
 
-        return {
-            "globals": globals_data,
+        doc: dict[str, Any] = {"globals": globals_data}
+        banner = self._db.get_site_banner()
+        if banner.data:
+            doc["site_banner"] = {
+                "position": banner.position,
+                "width": banner.width,
+                "height": banner.height,
+                "mime_type": banner.mime_type,
+                "data": base64.b64encode(banner.data).decode("ascii"),
+            }
+        doc |= {
             "categories": [c.name for c in sorted(categories, key=lambda x: x.name)],
             "units": _plural_entries(units),
             "ingredients": _plural_entries(ingredients),
             "equipment": _plural_entries(equipment),
-            "sources": [s.name for s in sorted(sources, key=lambda x: x.name)],
+            "sources": [
+                {"name": s.name, "shortcut": s.shortcut}
+                for s in sorted(sources, key=lambda x: x.name)
+            ],
             "techniques": [
                 {
                     "code": t.code,
@@ -135,6 +154,7 @@ class YamlExport:
             ],
             "recipes": recipes,
         }
+        return doc
 
     def _serialize_recipe(
         self,
@@ -253,6 +273,7 @@ class YamlImport:
             progress(0, total, "Import des données générales…")
 
         self._import_globals(doc.get("globals", {}), stats)
+        self._import_site_banner(doc.get("site_banner"))
         self._import_difficulty_levels(doc.get("difficulty_levels", []), stats)
 
         cat_map = self._import_simple_list(
@@ -287,14 +308,7 @@ class YamlImport:
             stats,
             "equipment",
         )
-        src_map = self._import_simple_list(
-            doc.get("sources", []),
-            self._db.list_sources(),
-            self._db.save_source,
-            lambda name: Source(name=name),
-            stats,
-            "sources",
-        )
+        src_map = self._import_sources(doc.get("sources", []), stats)
 
         self._import_techniques(doc.get("techniques", []), stats)
 
@@ -334,6 +348,37 @@ class YamlImport:
         merged = {**existing, **{k: str(v) for k, v in raw.items() if v is not None}}
         self._db.set_globals(merged)
         stats["globals"] = len(raw)
+
+    def _import_site_banner(self, raw: Any) -> None:
+        """Replace the banner; an absent or invalid entry leaves it unchanged."""
+        if not isinstance(raw, dict):
+            return
+        try:
+            data = base64.b64decode(raw.get("data") or "")
+            width, height = (
+                min(max(int(raw.get(key) or 0), 0), MAX_BANNER_PERCENT)
+                for key in ("width", "height")
+            )
+        except (ValueError, TypeError):
+            _log.warning("Bannière du site ignorée : données invalides")
+            return
+        if len(data) > MAX_MEDIA_BYTES:
+            mb = len(data) / 1_048_576
+            raise ValueError(
+                f"Bannière du site : image de {mb:.1f} Mo dépasse la limite de 16 Mo."
+            )
+        position = str(raw.get("position", ""))
+        if position not in BANNER_POSITIONS:
+            position = DEFAULT_BANNER_POSITION
+        self._db.save_site_banner(
+            SiteBanner(
+                position=position,
+                width=width,
+                height=height,
+                mime_type=str(raw.get("mime_type", "image/jpeg")),
+                data=data or None,
+            )
+        )
 
     def _import_plural_list(
         self,
@@ -396,6 +441,33 @@ class YamlImport:
         for item in existing:
             by_name.setdefault(item.name, item.id)
         return by_name
+
+    def _import_sources(self, entries: list, stats: dict) -> dict[str, int]:
+        """Create or update sources. Return name→id.
+
+        Files written up to version 2026.15 list plain names: the shortcut of an
+        existing source is then left unchanged.
+        """
+        by_name = {s.name: s for s in self._db.list_sources()}
+        for raw in entries:
+            is_dict = isinstance(raw, dict)
+            name = str((raw.get("name") or "") if is_dict else raw)
+            if not name:
+                continue
+            shortcut = None
+            if is_dict and "shortcut" in raw:
+                shortcut = str(raw["shortcut"] or "")[:MAX_SOURCE_SHORTCUT]
+            source = by_name.get(name)
+            if source is None:
+                by_name[name] = self._db.save_source(
+                    Source(name=name, shortcut=shortcut or "")
+                )
+                stats["sources"] += 1
+                _log.debug("Créé (sources) : «%s»", name)
+            elif shortcut is not None and source.shortcut != shortcut:
+                source.shortcut = shortcut
+                self._db.save_source(source)
+        return {name: s.id for name, s in by_name.items()}
 
     def _import_difficulty_levels(self, levels: list, stats: dict) -> None:
         for entry in levels:

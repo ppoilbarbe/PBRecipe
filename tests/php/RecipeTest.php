@@ -260,4 +260,27 @@ class RecipeTest extends TestCase
         $this->assertSame('GATEAU', $results[0]['code']);
         $this->assertSame('TARTE',  $results[1]['code']);
     }
+
+    public function testGetSiteBanner(): void
+    {
+        // Image de 40 × 20 px, largeur 50 %, hauteur auto
+        $banner = get_site_banner();
+        $this->assertMatchesRegularExpression('/^media\.php\?banner=[0-9a-f]{32}$/', $banner['src']);
+        unset($banner['src']);
+        $this->assertSame(['position' => 'left', 'width' => 20, 'height' => 0], $banner);
+    }
+
+    public function testPercentToPx(): void
+    {
+        $this->assertSame(0, percent_to_px(400, 0));
+        $this->assertSame(200, percent_to_px(400, 50));
+        $this->assertSame(600, percent_to_px(400, 150));
+        $this->assertSame(1, percent_to_px(10, 1));
+        $this->assertSame(0, percent_to_px(0, 50));
+    }
+
+    public function testGetGlobalsMap(): void
+    {
+        $this->assertSame(['site_title' => 'Site de test'], get_globals_map());
+    }
 }

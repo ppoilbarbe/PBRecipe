@@ -6,6 +6,7 @@
  *
  * GET ?recipe=RECIPE_CODE&code=IMG_CODE  → recipe_media (recette + code image)
  * GET ?diff=N                            → difficulty_levels (icône du niveau N)
+ * GET ?banner=VERSION                    → site_banner (VERSION : anti-cache navigateur, non vérifiée)
  *
  * Cache disque optionnel dans media/ : évite de relire le BLOB à chaque
  * requête. Si le répertoire n'est pas accessible en écriture, l'image est
@@ -44,6 +45,9 @@ if ($_recipe_code !== null && $_recipe_code !== '' && $_code !== null && $_code 
         'SELECT mime_type, data FROM difficulty_levels WHERE level = ? LIMIT 1'
     );
     $_stmt->execute([$_diff]);
+} elseif (isset($_GET['banner'])) {
+    $_cache_key = 'banner';
+    $_stmt = db_connect()->query('SELECT mime_type, data FROM site_banner WHERE id = 1');
 } else {
     http_response_code(400);
     exit;
