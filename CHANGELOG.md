@@ -7,6 +7,8 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
 
 ## [Unreleased]
 
+## [2026.16] — 2026-12-24
+
 ### Added
 
 - **Content and appearance — "Bannière/logo" tab** (#3): an image can be shown
@@ -32,7 +34,6 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
   image used as a link still follows the link. Images can also be enlarged with
   the keyboard (Tab, Enter, Esc). Nothing changes with a mouse. The PHP site
   must be exported again.
-
 - **PHP site — description**: the "Description du site web" label, unused until
   now, is written in the `<meta name="description">` tag of the home and search
   pages, for search engines. Not in integration mode, where the host site writes
