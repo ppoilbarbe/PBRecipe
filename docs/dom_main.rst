@@ -29,6 +29,7 @@ HTML skeleton (standalone mode)
        head --> charset["meta · charset=UTF-8"]
        head --> vp["meta · name=viewport"]
        head --> title["title · $page_title"]
+       head --> desc["meta · name=description (home, search)"]
        head --> css1["link · css/base.css"]
        head --> css2["link · css/recipes.css"]
 

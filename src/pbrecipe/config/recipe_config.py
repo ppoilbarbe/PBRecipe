@@ -66,14 +66,8 @@ class DbConfig:
 
 
 _DEFAULT_STRINGS: dict[str, str] = {
-    # Application
-    "window_title": "Mes Recettes",
-    "recipe_singular": "Recette",
-    "recipe_plural": "Recettes",
     # Recipe fields
     "serving_label": "Quantité",
-    "category_label": "Catégorie",
-    "categories_label": "Catégories",
     "difficulty_label": "Difficulté",
     "duration_label": "Durée",
     "prep_label": "Préparation",

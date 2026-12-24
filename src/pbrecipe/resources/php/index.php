@@ -18,6 +18,7 @@ require_once __DIR__ . '/lib/technique.php';
 
 $SITE_TITLE = 'Mes Recettes';  // remplacé par la valeur en base si lisible
 $page_title = $SITE_TITLE;
+$page_description = '';  // home and search pages only
 $body       = '';
 
 // Toute erreur de base de données (site et base de versions différentes,
@@ -27,6 +28,7 @@ try {
     $_globals = get_globals_map();
     $STRINGS  = array_merge([
         'site_title'           => 'Mes Recettes',
+        'site_description'     => 'Ma collection de recettes',
         'serving_label'        => 'Quantité',
         'duration_label'       => 'Durée',
         'prep_label'           => 'Préparation',
@@ -95,6 +97,8 @@ try {
 
     } else {
         // ── Home: search + category listing ─────────────────────────────────────
+        $page_description = $STRINGS['site_description'];
+
         $categories  = get_all_categories();
         $ingredients = get_all_ingredients();
         $equipment   = get_all_equipment();
@@ -128,6 +132,7 @@ try {
 } catch (PDOException | DbConnectionError $e) {
     http_response_code(500);
     $page_title = h($SITE_TITLE);
+    $page_description = '';
     $body       = render_db_error($e);
 }
 
@@ -159,6 +164,9 @@ if ($_integrated):
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= $page_title ?></title>
+<?php if ($page_description !== ''): ?>
+  <meta name="description" content="<?= h($page_description) ?>">
+<?php endif; ?>
   <link rel="stylesheet" href="<?= asset_url('css/base.css') ?>">
   <link rel="stylesheet" href="<?= asset_url('css/recipes.css') ?>">
 </head>

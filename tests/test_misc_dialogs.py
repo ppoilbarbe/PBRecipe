@@ -47,10 +47,11 @@ def test_globals_dialog_load_and_accept(qtbot, db):
     qtbot.addWidget(dlg)
     assert dlg._string_edits["site_title"].text() == "Mon Site"
     dlg._string_edits["site_title"].setText("Nouveau")
-    dlg._string_edits["recipe_singular"].setText("")
+    dlg._string_edits["site_description"].setText("")
     dlg._accept()
     data = db.get_globals()
     assert data["site_title"] == "Nouveau"
+    assert "site_description" not in data
     assert data["presentation"] == "<p>Intro</p>"
 
 

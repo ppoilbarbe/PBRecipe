@@ -60,8 +60,8 @@ db:
   user: ""
   password: ""
 strings:                 # recipe-type-specific labels
-  window_title: ...
-  recipe_singular: ...
+  site_title: ...
+  site_description: ...     # <meta name="description"> of the home page
   serving_label: Quantité   # label for the serving/quantity field
   # + ~15 other keys (UI and website labels)
   # Difficulty labels and icons are now stored in the database (difficulty_levels table)

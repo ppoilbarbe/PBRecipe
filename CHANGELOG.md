@@ -33,6 +33,11 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
   the keyboard (Tab, Enter, Esc). Nothing changes with a mouse. The PHP site
   must be exported again.
 
+- **PHP site — description**: the "Description du site web" label, unused until
+  now, is written in the `<meta name="description">` tag of the home and search
+  pages, for search engines. Not in integration mode, where the host site writes
+  the page header. The PHP site must be exported again.
+
 ### Changed
 
 - **PHP site — presentation block**: open by default instead of collapsed; the
@@ -44,6 +49,13 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
 - **Documentation**: the database schema diagram moves from the README to a new
   developer page of the Sphinx documentation, next to the API reference; the
   missing `sources.shortcut` column is added.
+
+### Removed
+
+- **Content and appearance — labels**: five fields that had no effect are
+  removed: application window title, singular and plural names of the recipes,
+  and singular and plural category labels. The title bar still shows the name of
+  the recipe database.
 
 ### Fixed
 

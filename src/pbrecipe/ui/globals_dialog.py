@@ -31,14 +31,8 @@ from pbrecipe.ui.banner_tab import BannerTab
 from pbrecipe.ui.html_editor import HtmlEditor
 
 _STRING_LABELS: dict[str, str] = {
-    # Application
-    "window_title": "Titre de la fenêtre de l'application",
-    "recipe_singular": "Nom singulier (ex. : Recette)",
-    "recipe_plural": "Nom pluriel (ex. : Recettes)",
     # Champs de la recette
     "serving_label": "Libellé de la quantité servie",
-    "category_label": "Libellé de la catégorie (singulier)",
-    "categories_label": "Libellé des catégories (pluriel)",
     "difficulty_label": "Libellé de la difficulté",
     "duration_label": "Libellé de la durée totale",
     "prep_label": "Libellé de la préparation",
