@@ -7,6 +7,11 @@ and this project adheres to **YYYY.x** versioning (calendar year + sequence).
 
 ## [Unreleased]
 
+### Added
+
+- **CI**: failed jobs are re-run automatically when GitHub had no runner
+  available (frequent with macOS arm64), up to 10 attempts in total.
+
 ## [2026.16] — 2026-12-24
 
 ### Added
